@@ -1,0 +1,17 @@
+chiave,valore,descrizione
+conto_principale,Conto corrente,Fonte dei movimenti del conto principale (quello dei saldi)
+mutuo_debito,,"Debito residuo del mutuo, in euro (vuoto se non c'è mutuo)"
+mutuo_tasso,,"Tasso della prossima rata, in %"
+mutuo_tipo,variabile,Variabile o fisso
+mutuo_riferimento,,Mese della prossima rata (AAAA-MM)
+mutuo_scadenza,,Mese dell'ultima rata (AAAA-MM)
+inizio_simulazione,,Primo mese delle proiezioni (AAAA-MM)
+mese_dati_completi,,Primo mese in cui tutte le carte hanno il dettaglio dei movimenti
+pac_mensile,0,"Versamento mensile in PAC o investimenti, in euro"
+pac_valore,0,Valore attuale del PAC (0 se non indicato)
+rendimento_pac,3,"Rendimento annuo ipotizzato del PAC, in %"
+obiettivo_bisogni,50,
+obiettivo_desideri,30,
+obiettivo_risparmio,20,
+fondo_emergenza_mesi,6,"Mesi di bisogni da coprire con il fondo di emergenza (3 con due redditi stabili, 6 con mutuo e figli, di più se autonomi)"
+soglia_rata_reddito,33,"Soglia di sostenibilità delle rate sulle entrate nette, in %"

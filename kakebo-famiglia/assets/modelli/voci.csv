@@ -1,0 +1,28 @@
+ordine,gruppo,voce,sottocategorie,natura,calcolo,previsto,budget,taglio_piano,azione
+1,Bisogni,Mutuo o affitto,Mutuo o affitto,debito,mutuo,,,0.2,Surroga a tasso fisso se conviene: chiedere 2-3 preventivi e confrontare con il simulatore.
+2,Bisogni,Spesa alimentare,Spesa alimentare,variabile,,,,0.1,"Una spesa grande a settimana al discount, con lista e menu; prodotti a marchio del supermercato."
+3,Bisogni,Carburante,Auto: carburante,variabile,,,,0.1,Distributori self e pompe bianche; app dei prezzi del Mimit.
+4,Bisogni,Salute,Salute: farmacia e visite|Salute: terapie|Bambini: salute e visite,variabile,,,,,Nessun taglio: conservate le ricevute per il 730.
+5,Bisogni,Tasse e tributi,"Tasse, tributi e PagoPA",annuale,,,,,Accantonare ogni mese le scadenze dell'anno.
+6,Bisogni,Casa e igiene,Casa e igiene,variabile,,,,,"Prodotti per la casa a scorta, in offerta o al discount."
+7,Bisogni,Luce e gas,Luce e gas,fissa,,,,0.15,Confrontare le offerte sul Portale Offerte di ARERA.
+8,Bisogni,Condominio,Condominio,fissa,,,,,
+9,Bisogni,Telefonia e internet,Telefonia e internet,fissa,,,,0.1,Confrontare le offerte e passare a un piano più economico se conviene.
+10,Bisogni,Assicurazioni,Assicurazioni,annuale,,,,0.15,Al rinnovo chiedere almeno tre preventivi.
+11,Bisogni,Rate finanziamenti,Rate finanziamenti,debito,,,,,
+12,Bisogni,"Bambini: vestiti, scuola e nido","Bambini: abbigliamento e corredo|Bambini: scuola, nido e mensa",variabile,,,,,Usato e scambi con amici e parenti.
+13,Bisogni,Trasporti e parcheggi,"Trasporti, pedaggi e parcheggi",variabile,,,,,
+14,Bisogni,Auto: manutenzione,Auto: manutenzione e ricambi,annuale,,,,,Accantonare ogni mese.
+15,Bisogni,Spese bancarie,Spese bancarie,fissa,,,,0.8,"Conto a canone zero, prelievi solo dagli sportelli gratuiti e canoni delle carte rinegoziati (un canone annuo va diviso per 12)."
+16,Bisogni,Lavanderia,Casa: lavanderia,variabile,,,,,
+17,Bisogni,Multe,Multe,variabile,,,,1,"Attenzione a ZTL e soste; se arriva, pagarla entro 5 giorni per lo sconto."
+18,Bisogni,Spese straordinarie,Casa: lavori straordinari|Altre spese occasionali,annuale,,,,,
+19,Desideri,Mangiare fuori,"Ristoranti, pizzerie e fast food|Bar, pasticcerie e gelaterie|Pranzi e snack al lavoro|Cibo a domicilio",variabile,,,,0.4,Pranzo da casa qualche giorno a settimana; una cena fuori o un delivery a settimana.
+20,Desideri,Shopping e acquisti online,"Abbigliamento, shopping e altri negozi|Acquisti online|Usato (Vinted e simili)",variabile,,,,0.3,Tetto mensile fisso; il carrello aspetta 48 ore.
+21,Desideri,Vacanze e gite,Vacanze e gite,annuale,,,,,Accantonarle ogni mese.
+22,Desideri,Regali e ricorrenze,Regali e ricorrenze,annuale,,,,,Lista dei regali dell'anno e un tetto per Natale deciso prima.
+23,Desideri,"Cultura, sport e piccole spese","Libri e giornali|Cinema, concerti e musei|Sport e benessere|Altre piccole spese",variabile,,,,,
+24,Desideri,"Bambini: centro estivo, corsi, feste",Bambini: centro estivo|Bambini: corsi e attività|Bambini: giochi e feste,annuale,,,,,
+25,Desideri,Cura della persona,Cura della persona,variabile,,,,0.2,
+26,Desideri,Abbonamenti,Abbonamenti digitali,fissa,abbonamenti,,,0.4,Tenerne pochi alla volta e ruotarli.
+27,Contanti,Contanti,Prelievi contanti,variabile,,,,,Una busta settimanale per le piccole spese.

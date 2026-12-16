@@ -1,0 +1,9 @@
+# Dati reali: non vanno mai nel repository
+*.xml
+*.xlsx
+*.xls
+dati/
+privati/
+__pycache__/
+*.pyc
+.DS_Store
