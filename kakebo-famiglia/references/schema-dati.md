@@ -7,7 +7,7 @@ Tutti i file sono CSV in UTF-8, separati da virgola, con il punto come separator
 | Colonna | Contenuto |
 |---|---|
 | id | Numero progressivo, unico |
-| fonte | Conto o carta di provenienza, per esempio «Conto corrente», «Prepagata», «American Express», «Satispay». Una stima ha la sua fonte, per esempio «Prepagata (stima)», e `nota` = `Stima` |
+| fonte | Conto o carta di provenienza, con gli stessi nomi che usa la scheda File: «Conto corrente», «Carta di credito», «Carta prepagata», «Satispay». Con due carte uguali aggiungi un nome, per esempio «Carta prepagata 2». Il conto principale si chiama sempre «Conto corrente»: decide quali mesi sono completi. Una stima ha la sua fonte, per esempio «Carta prepagata (stima)», e `nota` = `Stima` |
 | data | Data del movimento |
 | mese | AAAA-MM, uguale ai primi 7 caratteri di `data` |
 | importo | Negativo per le uscite, positivo per le entrate |
@@ -46,7 +46,7 @@ Regole che i calcoli della pagina danno per scontate:
 | previsto | Valore mensile già noto per il futuro, per esempio un'assicurazione rinnovata o un prestito finito. Vuoto vuol dire «media del periodo» |
 | budget | Tetto mensile proposto |
 | taglio_piano | Riduzione proposta nel piano, da 0 a 1. Vuoto se la voce non è una leva |
-| azione | Cosa fare in pratica. `[[1090]]` diventa un importo che la casella «Nascondi gli importi» nasconde |
+| azione | La mossa in poche parole, senza cifre: «Pranzo da casa più spesso». Si legge accanto all'interruttore |
 
 Chi è in affitto lascia vuoto `calcolo` nella voce della casa e scrive il canone in `previsto`.
 
@@ -60,14 +60,24 @@ Chi è in affitto lascia vuoto `calcolo` nella voce della casa e scrive il canon
 |---|---|
 | conto_principale | Fonte del conto dei saldi |
 | mutuo_debito, mutuo_tasso, mutuo_tipo | Debito residuo, tasso della prossima rata in %, `variabile` o `fisso` |
+| mutuo_rata | Rata di oggi, se la sai. Vuota: la pagina la calcola |
+| mutuo_tasso_cap, mutuo_rata_cap | Tasso massimo in % e rata massima, se il variabile ha un tetto. La rata massima vuota si calcola |
+| offerta_tasso, offerta_anni | Tasso fisso e durata offerti per la surroga |
 | mutuo_riferimento, mutuo_scadenza | Mese della prossima rata e dell'ultima (AAAA-MM) |
 | inizio_simulazione | Primo mese delle proiezioni |
 | mese_dati_completi | Primo mese in cui tutte le carte hanno il dettaglio (per i confronti tra periodi) |
 | pac_mensile, pac_valore, rendimento_pac | Versamento mensile, valore attuale, rendimento annuo ipotizzato in % |
 | obiettivo_bisogni, obiettivo_desideri, obiettivo_risparmio | Quote obiettivo in % |
+| piano_aggiornato | Data dell'ultima revisione del piano |
 | fondo_emergenza_mesi | Mesi di bisogni da tenere liquidi |
-| soglia_rata_reddito | Soglia delle rate sulle entrate nette, in % (di solito 33) |
+| soglia_rata_reddito | Soglia delle rate sulle entrate nette, in % (di solito 33). Serve a Claude, la pagina non la mostra |
+
+Senza `mutuo_debito`, `mutuo_riferimento` e `mutuo_scadenza` la scheda Mutuo resta vuota e spiega cosa serve.
 
 ## eventi.csv: i momenti dell'anno che spostano il bilancio
 
-`ordine,nome,dal,al,sottocategorie,perche`: le sottocategorie sono separate da `|` e senza virgole. `perche` è la spiegazione, scritta dopo aver guardato i movimenti e chiesto alla famiglia. Gli importi in `perche` si scrivono `[[1400]]`, così la casella «Nascondi gli importi» li nasconde.
+`ordine,nome,dal,al,sottocategorie,perche`: le sottocategorie sono separate da `|` e senza virgole. `perche` è la spiegazione, una frase breve scritta dopo aver guardato i movimenti e chiesto alla famiglia. Non scriverci importi: la pagina calcola da sola quanto si è speso in più, e «Nascondi importi» non coprirebbe una cifra scritta nel testo.
+
+## data/famiglia/importi: i file aggiunti dalla pagina
+
+Li scrive la scheda File, uno o più documenti per file (al massimo 400 righe ciascuno): `nome`, `fonte`, `n`, `dal`, `al`, `creato` e `righe`, un testo JSON con le colonne di movimenti.csv. La pagina li somma a movimenti.csv da sola e scarta i doppioni: stesso importo e fonte, entro 4 giorni.

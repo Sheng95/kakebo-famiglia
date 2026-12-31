@@ -1,0 +1,17 @@
+{
+  "name": "kakebo-librerie",
+  "private": true,
+  "description": "Ricostruisce i file di kakebo-famiglia/assets/librerie",
+  "scripts": {
+    "costruisci": "npm run pdf && npm run xls && npm run d3",
+    "pdf": "esbuild pdf-entry.mjs --bundle --minify --format=iife --legal-comments=none --outfile=../../kakebo-famiglia/assets/librerie/pdf-lettore.js",
+    "xls": "esbuild xls-entry.mjs --bundle --minify --format=iife --legal-comments=none --outfile=../../kakebo-famiglia/assets/librerie/xls-lettore.js",
+    "d3": "esbuild d3-entry.mjs --bundle --minify --format=iife --legal-comments=none --outfile=../../kakebo-famiglia/assets/librerie/d3-minimo.js"
+  },
+  "dependencies": {
+    "@e965/xlsx": "0.20.3",
+    "d3": "7.9.2",
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

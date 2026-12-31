@@ -15,3 +15,9 @@ obiettivo_desideri,30,
 obiettivo_risparmio,20,
 fondo_emergenza_mesi,6,"Mesi di bisogni da coprire con il fondo di emergenza (3 con due redditi stabili, 6 con mutuo e figli, di più se autonomi)"
 soglia_rata_reddito,33,"Soglia di sostenibilità delle rate sulle entrate nette, in %"
+mutuo_rata,,"Rata di oggi, in euro (vuoto: la pagina la calcola)"
+mutuo_tasso_cap,,"Tasso massimo del variabile con il cap, in % (vuoto se non c'è un tetto)"
+mutuo_rata_cap,,"Rata massima con il cap, in euro (vuoto: la pagina la calcola)"
+offerta_tasso,,"Tasso fisso offerto per la surroga, in %"
+offerta_anni,,"Durata offerta per la surroga, in anni"
+piano_aggiornato,,Data dell'ultima revisione del piano (AAAA-MM-GG)

@@ -1,507 +1,155 @@
+// ───────── Modello: tutti i conti della pagina ─────────
 const K = window.KAKEBO = window.KAKEBO || {};
-const KKCATS = ['Sopravvivenza','Cultura e tempo libero','Extra e imprevisti','Piaceri e svago'];
-window.KK_GROUPS = KKCATS.concat(['Non dettagliate']);
-K.CATS = KKCATS; K.GROUPS = window.KK_GROUPS;
+const num = (v) => { if (v === null || v === undefined || v === '') return null; const n = Number(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
+const r0 = (v) => Math.round(v), r1 = (v) => Math.round(v * 10) / 10;
 const spesa = (r) => r.tipo === 'Uscita' || r.tipo === 'Rimborso (storno)';
 const uscita = (r) => spesa(r) || r.tipo === 'Uscita non dettagliata';
-const gruppo = (r) => spesa(r) ? r.kakebo : (r.tipo === 'Uscita non dettagliata' ? 'Non dettagliate' : null);
-function periodi(rows, inizio){
-  const last = rows.reduce((m,r)=> r.data > m ? r.data : m, '');
-  let mesi = Array.from(new Set(rows.map(r=>r.mese))).sort();
-  if (+last.slice(8,10) < 15) mesi = mesi.filter(m => m !== last.slice(0,7));
-  const completi = mesi.filter(m => !inizio || m >= inizio);
-  return {mesi, primi: completi.slice(0, completi.length - 6), ultimi: completi.slice(-6)};
-}
-window.kkPeriodi = periodi;
-const sum = (rows, f) => rows.filter(f).reduce((a,r)=>a+(+r.importo),0);
-// helpers shared by all scripts
-const num = (v) => { if (v === null || v === undefined || v === '') return null; const n = Number(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
-const profiloMap = (profilo) => { const o = {}; (profilo || []).forEach(r => { o[r.chiave] = r.valore; }); return o; };
-const vociCfg = (voci) => (voci || []).map(v => ({ordine:num(v.ordine)||0, gruppo:v.gruppo, voce:v.voce, sc:String(v.sottocategorie||'').split('|').map(x=>x.trim()).filter(Boolean),
-  natura:v.natura||'variabile', calcolo:v.calcolo||'', previsto:num(v.previsto), budget:num(v.budget), taglio:num(v.taglio_piano), azione:v.azione||''})).sort((a,b)=>a.ordine-b.ordine);
-const meseIdx = (m) => { const [y,mm] = String(m).split('-').map(Number); return y*12 + (mm-1); };
+const CAT = ['Sopravvivenza', 'Piaceri e svago', 'Cultura e tempo libero', 'Extra e imprevisti', 'Contanti'];
+const catDi = (r) => r.tipo === 'Uscita non dettagliata' ? 'Contanti' : r.kakebo;
+const gruppoDi = (r) => r.tipo === 'Uscita non dettagliata' ? 'Contanti' : (r.kakebo === 'Sopravvivenza' || (r.kakebo === 'Extra e imprevisti' && r.sottocategoria !== 'Regali e ricorrenze')) ? 'Bisogni' : 'Desideri';
+const meseIdx = (m) => { const [y, mm] = String(m).split('-').map(Number); return y * 12 + mm - 1; };
+const idxMese = (i) => Math.floor(i / 12) + '-' + String(i % 12 + 1).padStart(2, '0');
 const mesiTra = (da, a) => meseIdx(a) - meseIdx(da) + 1;
-const rataMutuo = (debito, tasso, n) => { if (!(n > 0) || !(debito > 0)) return 0; const i = tasso/1200; return i === 0 ? debito/n : debito*i/(1-Math.pow(1+i,-n)); };
-const pct1 = (v) => Math.round(v*10)/10;
-Object.assign(K, {spesa, uscita, gruppo, periodi, sum, num, profiloMap, vociCfg, meseIdx, mesiTra, rataMutuo});
+const profiloMap = (p) => { const o = {}; (p || []).forEach(r => { o[r.chiave] = r.valore; }); return o; };
+const rataFissa = (D, tasso, n) => { if (!(n > 0) || !(D > 0)) return 0; const i = tasso / 1200; return i === 0 ? D / n : D * i / (1 - Math.pow(1 + i, -n)); };
+const vociCfg = (voci) => (voci || []).map(v => ({ordine: num(v.ordine) || 0, gruppo: v.gruppo, voce: v.voce, sc: String(v.sottocategorie || '').split('|').map(x => x.trim()).filter(Boolean), natura: v.natura || 'variabile', calcolo: v.calcolo || '', previsto: num(v.previsto), budget: num(v.budget), taglio: num(v.taglio_piano), azione: v.azione || ''})).sort((a, b) => a.ordine - b.ordine);
+// Mesi completi: l'ultimo conta solo se il conto arriva almeno al 26
+const mesiCompleti = (rows) => {
+  const conto = rows.filter(r => r.fonte === 'Conto corrente'), base = conto.length ? conto : rows; const last = base.reduce((m, r) => r.data > m ? r.data : m, '');
+  let mesi = Array.from(new Set(rows.map(r => r.mese))).sort().filter(m => m <= last.slice(0, 7)); if (+last.slice(8, 10) < 26 && mesi.length > 1) mesi = mesi.filter(m => m < last.slice(0, 7));
+  const primo = base.reduce((m, r) => !m || r.data < m ? r.data : m, ''); if (mesi.length > 2 && +primo.slice(8, 10) > 7) mesi = mesi.filter(m => m > primo.slice(0, 7)); return mesi;
+};
+Object.assign(K, {num, r0, r1, spesa, uscita, CAT, catDi, gruppoDi, meseIdx, idxMese, mesiTra, profiloMap, rataFissa, vociCfg, mesiCompleti});
+
+dash.calc('tutti', {
+  title: 'Movimenti, con i file aggiunti', description: 'I movimenti di partenza più quelli dei file ripuliti e aggiunti dalla pagina.', inputs: ['movimenti', 'importi'],
+  fn: (movimenti, importi) => { const out = movimenti.slice(); (importi || []).forEach(d => { let r = []; try { r = JSON.parse(d.righe || '[]'); } catch (e) { r = []; } r.forEach((x, i) => out.push({...x, id: d.id + '-' + i, importo: String(x.importo), importato: d.id})); });
+    // la ricarica o il saldo di una carta di cui non c'è il file resta una spesa, senza dettaglio
+    const mm = new Map(); out.forEach(r => { const s = mm.get(r.fonte) || new Set(); s.add(meseIdx(r.data)); mm.set(r.fonte, s); });
+    return out.map(r => { const m = r.importato && r.tipo === 'Giroconto' && +r.importo < 0 && String(r.sottocategoria).match(/^Giroconto verso (.+)$/); if (!m) return r; const s = mm.get(m[1]), i = meseIdx(r.data); return s && [i - 1, i, i + 1].some(x => s.has(x)) ? r : {...r, tipo: 'Uscita non dettagliata', sottocategoria: m[1] + ' senza dettaglio', esercente: m[1]}; }); }
+});
 
 dash.calc('kpi', {
-  title: 'Totali del periodo',
-  description: 'Entrate, uscite al netto degli storni, risparmio, giroconti verso le carte, welfare, stime ed esclusi, spese per i bambini.',
-  inputs: ['movimenti','saldi'],
-  fn: (movimenti, saldi) => {
-    const p = kkPeriodi(movimenti), n = p.mesi.length;
-    const s = (f) => sum(movimenti, f);
-    const entrate = s(r=>r.tipo==='Entrata'), uscite = -s(uscita);
-    const si = +saldi.find(r=>r.voce==='Saldo iniziale').saldo, sf = +saldi.find(r=>r.voce==='Saldo finale').saldo;
-    return [{
-      mesi: n, entrate: Math.round(entrate), uscite: Math.round(uscite), entrate_mese: Math.round(entrate/n), uscite_mese: Math.round(uscite/n),
-      avanzo: Math.round(entrate-uscite), pac: Math.round(-s(r=>r.sottocategoria==='Risparmio / PAC')), variazione: Math.round((sf-si)*100)/100,
-      risparmio_pct: Math.round((entrate-uscite)/entrate*1000)/10,
-      giro_carte: Math.round(-s(r=>r.tipo==='Giroconto' && r.sottocategoria!=='Risparmio / PAC')),
-      welfare: Math.round(s(r=>r.tipo==='Entrata' && /^Welfare/i.test(r.sottocategoria||''))),
-      stima: Math.round(-s(r=>r.nota==='Stima' && uscita(r))),
-      esclusi: Math.round(-s(r=>r.tipo==='Escluso (rimborsato)' && +r.importo<0)),
-      da_chiarire: Math.round(-s(r=>r.verificare==='sì' && spesa(r))),
-      bambini_spesa: Math.round(-s(r=>r.bambini==='sì'&&spesa(r))),
-      bambini_entrate: Math.round(s(r=>r.bambini==='sì'&&r.tipo==='Entrata'))
-    }];
+  title: 'Entrate, uscite e risparmio', description: 'Medie mensili sui mesi completi. Le uscite sono al netto dei rimborsi; il PAC conta come risparmio.', inputs: ['tutti'],
+  fn: (tutti) => {
+    const mesi = mesiCompleti(tutti), n = mesi.length || 1, R = tutti.filter(r => mesi.includes(r.mese)); const s = (f) => R.filter(f).reduce((a, r) => a + (+r.importo), 0);
+    const E = s(r => r.tipo === 'Entrata'), U = -s(uscita), P = -s(r => r.sottocategoria === 'Risparmio / PAC');
+    return [{mesi: n, dal: mesi[0], al: mesi[mesi.length - 1], entrate: r0(E / n), uscite: r0(U / n), risparmio: r0((E - U) / n), quota: E > 0 ? r1((E - U) / E * 100) : 0, pac: r0(P / n), totale: r0(E - U)}];
   }
 });
 
-dash.calc('ponte', {
-  title: 'Dal risparmio alla variazione del conto',
-  description: 'Risparmio del periodo, meno quello che è finito nel PAC, sulle carte o fuori dal conto, fino alla variazione del saldo del conto principale.',
-  inputs: ['movimenti','saldi'],
-  fn: (movimenti, saldi) => {
-    const s = (f) => sum(movimenti, f);
-    const mov = (r) => uscita(r) || r.tipo==='Entrata';
-    const rows = [['Risparmio del periodo', s(mov), 'Entrate meno uscite, su tutti i conti e le carte.'],
-      ['Versato nel PAC o in altri investimenti', s(r=>r.sottocategoria==='Risparmio / PAC'), 'È risparmio investito: non sta più sul conto.']];
-    // Ogni giroconto verso una carta si chiama «Giroconto verso <fonte>»: la differenza con quello che la carta ha speso è rimasta lì o cade in un altro mese.
-    const carte = Array.from(new Set(movimenti.filter(r=>r.tipo==='Giroconto' && /^Giroconto verso /.test(r.sottocategoria||'')).map(r=>r.sottocategoria.slice(16))));
-    carte.forEach(f => rows.push(['Rimasto o sfasato su ' + f, s(r=>r.tipo==='Giroconto' && r.sottocategoria==='Giroconto verso ' + f) - s(r=>String(r.fonte).startsWith(f) && mov(r)), 'Passato dal conto alla carta ma non ancora speso, o addebiti caduti in un mese diverso.']));
-    const escl = s(r=>r.tipo==='Escluso (rimborsato)');
-    if (Math.abs(escl) >= 1) rows.push(['Spese escluse perché rimborsate fuori dal conto', escl, 'Pagate dal conto, con il rimborso arrivato in contanti, come credito o dopo il periodo.']);
-    const si = +saldi.find(r=>r.voce==='Saldo iniziale').saldo, sf = +saldi.find(r=>r.voce==='Saldo finale').saldo;
-    const conto = sf - si, altro = conto - rows.reduce((a,r)=>a+r[1],0);
-    if (Math.abs(altro) >= 1) rows.push(['Altre differenze', altro, 'Differenze non spiegate dai movimenti: altri conti, contanti versati, periodi non coperti.']);
-    rows.push(['Variazione del saldo del conto principale', conto, 'Dal saldo iniziale al saldo finale del periodo.']);
-    return rows.map(([voce,importo,nota]) => ({voce, importo:Math.round(importo), nota}));
-  }
+dash.calc('mesi', {
+  title: 'Mese per mese', description: 'Per ogni mese completo: entrate, uscite e quello che resta.', inputs: ['tutti'],
+  fn: (tutti) => mesiCompleti(tutti).map(m => { let e = 0, u = 0; tutti.forEach(r => { if (r.mese !== m) return; if (r.tipo === 'Entrata') e += +r.importo; else if (uscita(r)) u -= +r.importo; }); return {mese: m, entrate: r0(e), uscite: r0(u), resta: r0(e) - r0(u)}; })
 });
 
-dash.calc('regola', {
-  title: 'Regola 50/30/20',
-  description: 'Bisogni (Sopravvivenza ed Extra non regali), desideri (Piaceri, Cultura, regali) e risparmio, in quota sulle entrate; il contante è diviso nella stessa proporzione.',
-  inputs: ['movimenti','profilo'],
-  fn: (movimenti, profilo) => {
-    const n = kkPeriodi(movimenti).mesi.length; const P = profiloMap(profilo);
-    const E = sum(movimenti, r=>r.tipo==='Entrata');
-    const bis = -sum(movimenti, r=>spesa(r) && (r.kakebo==='Sopravvivenza' || (r.kakebo==='Extra e imprevisti' && r.sottocategoria!=='Regali e ricorrenze')));
-    const des = -sum(movimenti, r=>spesa(r) && (r.kakebo==='Piaceri e svago' || r.kakebo==='Cultura e tempo libero' || r.sottocategoria==='Regali e ricorrenze'));
-    const cash = -sum(movimenti, r=>r.tipo==='Uscita non dettagliata');
-    const B = bis + cash*bis/(bis+des), D = des + cash*des/(bis+des), R = E - B - D;
-    return [['Bisogni',B,num(P.obiettivo_bisogni)??50],['Desideri',D,num(P.obiettivo_desideri)??30],['Risparmio',R,num(P.obiettivo_risparmio)??20]].map(([voce,v,t])=>({
-      voce, totale:Math.round(v), mese:Math.round(v/n), quota:Math.round(v/E*1000)/10, obiettivo:t,
-      obiettivo_mese:Math.round(E/n*t/100), scarto:Math.round(v/n - E/n*t/100)}));
-  }
-});
-
-dash.calc('piano', {
-  title: 'Piano di rientro',
-  description: 'Per ogni voce con una riduzione proposta, divisa tra bisogni e desideri: spesa media mensile di oggi (per il mutuo, i soli interessi), obiettivo con la riduzione e quanto si libera al mese.',
-  inputs: ['movimenti','voci'],
-  fn: (movimenti, voci) => {
-    const n = kkPeriodi(movimenti).mesi.length;
-    return vociCfg(voci).filter(v => v.taglio !== null && v.gruppo !== 'Contanti').map(v => {
-      const interessi = v.calcolo === 'mutuo';
-      const oggi = interessi
-        ? movimenti.filter(r=>v.sc.includes(r.sottocategoria)).reduce((a,r)=>a+(+r.mutuo_interessi||0),0)/n
-        : -sum(movimenti, r=>spesa(r) && v.sc.includes(r.sottocategoria))/n;
-      return {gruppo:v.gruppo, leva:interessi ? 'Interessi del mutuo' : v.voce, oggi:Math.round(oggi), obiettivo:Math.round(oggi*(1-v.taglio)), risparmio:Math.round(oggi)-Math.round(oggi*(1-v.taglio)), come:v.azione};
-    }).sort((a,b)=> a.gruppo===b.gruppo ? b.risparmio-a.risparmio : (a.gruppo==='Bisogni'?-1:1));
-  }
-});
-
-dash.calc('pianotot', {
-  title: 'Effetto del piano',
-  description: 'Quanto liberano le leve sui bisogni e sui desideri, nuove quote 50/30/20, risparmio mensile con il piano, interessi e quota capitale media del mutuo.',
-  inputs: ['movimenti','piano','regola','profilo'],
-  fn: (movimenti, piano, regola, profilo) => {
-    const n = kkPeriodi(movimenti).mesi.length;
-    const E = sum(movimenti, r=>r.tipo==='Entrata')/n;
-    const oggi = regola.find(r=>r.voce==='Risparmio').mese;
-    const tb = piano.filter(r=>r.gruppo==='Bisogni').reduce((a,r)=>a+r.risparmio,0);
-    const td = piano.filter(r=>r.gruppo==='Desideri').reduce((a,r)=>a+r.risparmio,0);
-    const nuovo = oggi + tb + td;
-    const B = regola.find(r=>r.voce==='Bisogni').mese, D = regola.find(r=>r.voce==='Desideri').mese;
-    const mu = movimenti.filter(r=>r.sottocategoria==='Mutuo');
-    const interessi = mu.reduce((a,r)=>a+(+r.mutuo_interessi||0),0)/mu.length;
-    const rata = -mu.reduce((a,r)=>a+(+r.importo),0)/mu.length;
-    return [{taglio_bisogni:tb, taglio_desideri:td, quota_tagli_bisogni:Math.round(tb/(tb+td)*100),
-      bisogni_nuovi:Math.round((B-tb)/E*1000)/10, desideri_nuovi:Math.round((D-td)/E*1000)/10,
-      risparmio_nuovo:Math.round(nuovo), quota_nuova:Math.round(nuovo/E*1000)/10, target:Math.round(E*(num(profiloMap(profilo).obiettivo_risparmio)??20)/100), interessi_mese:Math.round(interessi), capitale_mese:Math.round(rata-interessi)}];
-  }
-});
-
-dash.calc('budget', {
-  title: 'Budget mensile per voce',
-  description: 'Spesa media mensile di oggi e budget mensile per ogni voce, con la differenza e cosa fare.',
-  inputs: ['movimenti','voci'],
-  fn: (movimenti, voci) => {
-    const n = kkPeriodi(movimenti).mesi.length;
-    return vociCfg(voci).map(b => {
-      const oggi = -sum(movimenti, r=>uscita(r) && b.sc.includes(r.sottocategoria))/n;
-      return {gruppo:b.gruppo, voce:b.voce, oggi:Math.round(oggi), budget:b.budget, differenza:b.budget-Math.round(oggi), azione:b.azione};
-    });
-  }
-});
-
-dash.calc('budgettot', {
-  title: 'Effetto del budget',
-  description: 'Risparmio mensile e quote 50/30/20 rispettando il budget; il contante è diviso tra bisogni e desideri in proporzione; variante con la prossima rata del mutuo, calcolata da debito, tasso e scadenza.',
-  inputs: ['movimenti','budget','profilo'],
-  fn: (movimenti, budget, profilo) => {
-    const n = kkPeriodi(movimenti).mesi.length; const P = profiloMap(profilo);
-    const E = sum(movimenti, r=>r.tipo==='Entrata')/n;
-    const g = (k) => budget.filter(r=>r.gruppo===k).reduce((a,r)=>a+r.budget,0);
-    const B = g('Bisogni'), D = g('Desideri'), C = g('Contanti');
-    const rata = rataMutuo(num(P.mutuo_debito), num(P.mutuo_tasso), mesiTra(P.mutuo_riferimento, P.mutuo_scadenza));
-    const mb = budget.find(r=>r.voce==='Mutuo (rata)'); const rb = mb ? mb.budget : rata;
-    const risp = E - B - D - C;
-    return [{risparmio:Math.round(risp), risparmio_quota:Math.round(risp/E*1000)/10,
-      bisogni_quota:Math.round((B + C*B/(B+D))/E*1000)/10, desideri_quota:Math.round((D + C*D/(B+D))/E*1000)/10,
-      rata_oggi:Math.round(rata), risparmio_rata_oggi:Math.round(risp - (rata - rb))}];
-  }
-});
-
-dash.calc('categorie', {
-  title: 'Uscite per categoria Kakebo',
-  description: 'Totale, media mensile e quota sulle uscite di ciascuna categoria Kakebo e del contante.',
-  inputs: ['movimenti'],
-  fn: (movimenti) => {
-    const n = kkPeriodi(movimenti).mesi.length; const tot = {}; let all = 0;
-    movimenti.forEach(r=>{ const g = gruppo(r); if(!g) return; tot[g]=(tot[g]||0)-(+r.importo); all-= +r.importo; });
-    return KK_GROUPS.map(g=>({categoria:g, totale:Math.round(tot[g]||0), mese:Math.round((tot[g]||0)/n), quota:Math.round((tot[g]||0)/all*1000)/10}));
-  }
-});
-
-dash.calc('sottocat', {
-  title: 'Sottocategorie: totale e andamento',
-  description: 'Totale, media mensile, quota sulla propria categoria Kakebo e confronto tra la media degli ultimi 6 mesi completi e quella dei mesi completi precedenti.',
-  inputs: ['movimenti','profilo'],
-  fn: (movimenti, profilo) => {
-    const p = kkPeriodi(movimenti, profiloMap(profilo).mese_dati_completi), n = p.mesi.length, np = p.primi.length; const m = new Map();
-    movimenti.filter(uscita).forEach(r=>{
-      const k=r.sottocategoria; const o=m.get(k)||{kakebo: r.kakebo || 'Non dettagliate', sottocategoria:k, totale:0, a:0, b:0};
-      const v=-(+r.importo); o.totale+=v; if(p.primi.includes(r.mese)) o.a+=v; if(p.ultimi.includes(r.mese)) o.b+=v; m.set(k,o);});
-    const cat = {}; m.forEach(o => { cat[o.kakebo] = (cat[o.kakebo]||0) + o.totale; });
-    return Array.from(m.values()).map(o=>({kakebo:o.kakebo, sottocategoria:o.sottocategoria, totale:Math.round(o.totale), mese:Math.round(o.totale/n), quota:Math.round(o.totale/cat[o.kakebo]*1000)/10, primi6:Math.round(o.a/np), ultimi6:Math.round(o.b/6), delta:Math.round(o.b/6)-Math.round(o.a/np)})).sort((x,y)=>y.totale-x.totale);
-  }
-});
-
-dash.calc('esercenti', {
-  title: 'Esercenti principali in Piaceri e svago',
-  description: 'I 15 esercenti con la spesa più alta in Piaceri e svago, con il tipo di spesa più frequente e il numero di pagamenti.',
-  inputs: ['movimenti'],
-  fn: (movimenti) => {
-    const m = new Map();
-    movimenti.filter(r=>spesa(r) && r.kakebo==='Piaceri e svago' && r.nota!=='Stima').forEach(r=>{
-      const o = m.get(r.esercente) || {esercente:r.esercente, totale:0, n:0, tipi:{}};
-      o.totale -= +r.importo; if (+r.importo<0) o.n++; o.tipi[r.sottocategoria]=(o.tipi[r.sottocategoria]||0)-(+r.importo); m.set(r.esercente,o);});
-    return Array.from(m.values()).sort((a,b)=>b.totale-a.totale).slice(0,15)
-      .map(o=>({esercente:o.esercente, tipo:Object.entries(o.tipi).sort((a,b)=>b[1]-a[1])[0][0], n:o.n, totale:Math.round(o.totale)}));
-  }
-});
-
-dash.calc('bambini', {
-  title: 'Spese per i bambini',
-  description: 'Spese marcate come bambini, raggruppate per sottocategoria.',
-  inputs: ['movimenti'],
-  fn: (movimenti) => {
-    const m = new Map();
-    movimenti.filter(r=>r.bambini==='sì'&&spesa(r)).forEach(r=>{
-      const k=r.sottocategoria; const o=m.get(k)||{sottocategoria:k,kakebo:r.kakebo,totale:0}; o.totale-= +r.importo; m.set(k,o);});
-    return Array.from(m.values()).map(o=>({...o,totale:Math.round(o.totale)})).sort((a,b)=>b.totale-a.totale);
-  }
-});
-
-dash.calc('mensile', {
-  title: 'Uscite ed entrate per mese',
-  description: 'Per ogni mese completo: uscite per categoria Kakebo, contante ed entrate.',
-  inputs: ['movimenti'],
-  fn: (movimenti) => {
-    const p = kkPeriodi(movimenti);
-    return p.mesi.map(m=>{
-      const o={mese:m,Entrate:0}; KK_GROUPS.forEach(g=>o[g]=0);
-      movimenti.filter(r=>r.mese===m).forEach(r=>{
-        if(r.tipo==='Entrata') o.Entrate+= +r.importo;
-        const g=gruppo(r); if(g) o[g]-= +r.importo;});
-      Object.keys(o).forEach(k=>{ if(k!=='mese') o[k]=Math.round(o[k]); });
-      return o;
-    });
-  }
-});
-
-dash.calc('eventicalc', {
-  title: 'Periodi che spostano il bilancio',
-  description: 'Per ogni periodo: spesa nelle voci indicate e differenza rispetto alla media delle stesse voci su un periodo della stessa durata.',
-  inputs: ['movimenti','eventi'],
-  fn: (movimenti, eventi) => {
-    const norm = (s) => String(s).replace(/,/g,'');
-    const n = kkPeriodi(movimenti).mesi.length;
-    return eventi.map(e => {
-      const voci = String(e.sottocategorie).split('|').map(norm);
-      const rows = movimenti.filter(r=>spesa(r) && voci.includes(norm(r.sottocategoria)));
-      const nel = -sum(rows, r=>r.data>=e.dal && r.data<=e.al);
-      const giorni = (new Date(e.al) - new Date(e.dal))/864e5 + 1;
-      const media = -sum(rows, ()=>true) / (n*30.4) * giorni;
-      return {ordine:+e.ordine, nome:e.nome, periodo:e.dal+' – '+e.al, totale:Math.round(nel), in_piu:Math.round(nel-media), perche:e.perche};
-    }).sort((a,b)=>a.ordine-b.ordine);
-  }
-});
-
-dash.calc('verifica', {
-  title: 'Spese da chiarire',
-  description: 'Esercenti con classificazione incerta, raggruppati, dal più grande.',
-  inputs: ['movimenti'],
-  fn: (movimenti) => {
-    const m = new Map();
-    movimenti.filter(r=>r.verificare==='sì' && spesa(r)).forEach(r=>{
-      const o = m.get(r.esercente) || {esercente:r.esercente, sottocategoria:r.sottocategoria, totale:0, n:0, dal:r.data, al:r.data};
-      o.totale -= +r.importo; o.n++; if (r.data<o.dal) o.dal=r.data; if (r.data>o.al) o.al=r.data; m.set(r.esercente,o);});
-    return Array.from(m.values()).sort((a,b)=>b.totale-a.totale)
-      .map(o=>({esercente:o.esercente, sottocategoria:o.sottocategoria, n:o.n, totale:Math.round(o.totale), periodo:o.dal===o.al?o.dal:o.dal+' – '+o.al}));
-  }
-});
-
-// ───────────────────────── Simulatore: modello ─────────────────────────
-// Uno scenario è una riga salvata dalla pagina (data/users/<id>/kakebo/scenari/<scenario>).
-// Ogni campo vuoto vuol dire «come oggi»: entrate medie, previsioni note, valori del profilo.
-const SIM_NATURE = {fissa:'Fisse e contratti', debito:'Rate e debiti', annuale:'Da accantonare (spese non mensili)', variabile:'Variabili di tutti i giorni'};
-K.SIM_NATURE = SIM_NATURE;
-const parseJSON = (v, d) => { if (v && typeof v === 'object') return v; try { const o = JSON.parse(v); return o && typeof o === 'object' ? o : d; } catch (e) { return d; } };
-K.parseJSON = parseJSON;
-const leggiScenario = (r) => ({
-  id: r.id, nome: r.nome || 'Scenario', aggiornato: r.aggiornato || '',
-  periodo: r.periodo || 'tutto', entrate: num(r.entrate),
-  ob_b: num(r.ob_b), ob_d: num(r.ob_d), ob_r: num(r.ob_r),
-  pac: num(r.pac), rend: num(r.rend), fondo: num(r.fondo), liquidita: num(r.liquidita),
-  m_debito: num(r.m_debito), m_tasso: num(r.m_tasso), m_anni: num(r.m_anni),
-  voci: parseJSON(r.voci, {}), abb: parseJSON(r.abb, {}), extra: parseJSON(r.extra, [])
-});
-K.leggiScenario = leggiScenario;
-K.listaScenari = (rows) => (rows || []).filter(r => r && r.id).map(leggiScenario).sort((a,b) => String(b.aggiornato).localeCompare(String(a.aggiornato)));
-// Scenario attivo: quello scelto (parametro «scenario»), altrimenti l'ultimo modificato; «base» = com'è oggi.
-K.scenarioAttivo = (rows) => {
-  const p = String((dash.params() || {}).scenario || '');
-  if (p === 'base') return null;
-  const list = K.listaScenari(rows);
-  if (p) return list.find(s => s.id === p) || null;
-  return list[0] || null;
+// ───────── Mutuo ─────────
+// Il variabile di oggi: la quota capitale segue il piano al tasso massimo (cap), gli interessi seguono il tasso del mese.
+K.mutuoOggi = (P, tasso) => {
+  const n = P.mutuo_riferimento ? mesiTra(P.mutuo_riferimento, P.mutuo_scadenza) : 0, cap = num(P.mutuo_tasso_cap); let D = num(P.mutuo_debito) || 0; const Rc = num(P.mutuo_rata_cap) ?? (cap ? rataFissa(D, cap, n) : null); const t = Math.min(tasso, cap ?? tasso); const out = [];
+  if (!cap || !Rc) { const R = rataFissa(D, t, n); for (let k = 0; k < n; k++) { const i = D * t / 1200; D -= R - i; out.push({rata: R, interessi: i, debito: D}); } return out; }
+  for (let k = 0; k < n; k++) { const c = k === n - 1 ? D : Math.min(D, Rc - D * cap / 1200), i = D * t / 1200; D -= c; out.push({rata: c + i, interessi: i, debito: D}); }
+  return out;
 };
-K.vuoto = () => ({id:null, nome:'Com\'è oggi', periodo:'tutto', entrate:null, ob_b:null, ob_d:null, ob_r:null, pac:null, rend:null, fondo:null, liquidita:null, m_debito:null, m_tasso:null, m_anni:null, voci:{}, abb:{}, extra:[]});
+K.mutuoFisso = (D, tasso, n) => { const R = rataFissa(D, tasso, n), out = []; for (let k = 0; k < n; k++) { const i = D * tasso / 1200; D -= R - i; out.push({rata: R, interessi: i, debito: Math.max(D, 0)}); } return out; };
+K.haMutuo = (P) => num(P.mutuo_debito) > 0 && !!P.mutuo_riferimento && !!P.mutuo_scadenza && mesiTra(P.mutuo_riferimento, P.mutuo_scadenza) > 0;
+K.offerta = (P) => { const p = dash.params() || {}; return {tasso: num(p.mt) ?? num(P.offerta_tasso) ?? 3.5, anni: num(p.ma) ?? num(P.offerta_anni) ?? 25, delta: num(p.md) ?? 0}; };
 
-const PERIODI = {tutto:'Tutto il periodo', u12:'Ultimi 12 mesi', u6:'Ultimi 6 mesi', u3:'Ultimi 3 mesi'};
-K.PERIODI = PERIODI;
-const mesiPeriodo = (movimenti, periodo) => {
-  const m = periodi(movimenti).mesi;
-  const k = {u12:12, u6:6, u3:3}[periodo];
-  return k ? m.slice(-k) : m;
+dash.calc('mutuo', {
+  title: 'Mutuo: variabile di oggi contro surroga', description: 'Rata e interessi del variabile (con il cap) se il tasso cambia come avete scelto, contro il fisso offerto.', inputs: ['profilo'],
+  fn: (profilo) => {
+    const P = profiloMap(profilo); if (!K.haMutuo(P)) return []; const o = K.offerta(P), D = num(P.mutuo_debito), t0 = num(P.mutuo_tasso), tv = Math.max(0, t0 + o.delta), V = K.mutuoOggi(P, tv), nF = r0(o.anni * 12), F = K.mutuoFisso(D, o.tasso, nF);
+    const tot = (a) => a.reduce((s, x) => s + x.interessi, 0), rv = V.slice(0, 12).reduce((s, x) => s + x.rata, 0) / Math.min(12, V.length || 1); const iF = tot(F);
+    let lo = 0, hi = 12; for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (tot(K.mutuoOggi({...P, mutuo_tasso_cap: P.mutuo_tasso_cap}, m)) > iF) hi = m; else lo = m; }
+    const cap = num(P.mutuo_tasso_cap), capRata = num(P.mutuo_rata_cap) ?? (cap ? rataFissa(D, cap, V.length) : null);
+    return [{debito: r0(D), rate: V.length, rata_oggi: r0(num(P.mutuo_rata) ?? rv), tasso_oggi: t0, tasso_var: Math.round(Math.min(tv, cap ?? tv) * 100) / 100, rata_var: r0(rv), rata_fissa: r0(F[0] ? F[0].rata : 0), tasso_fisso: o.tasso, anni: o.anni,
+      delta_mese: r0(rv) - r0(F[0] ? F[0].rata : 0), interessi_var: r0(tot(V)), interessi_fisso: r0(iF), delta_interessi: r0(tot(V)) - r0(iF), cap_tasso: cap, cap_rata: capRata ? r0(capRata) : null, pareggio: Math.round(lo * 100) / 100, conviene: tot(V) > iF ? 1 : 0}];
+  }
+});
+dash.calc('mutuoanni', {
+  title: 'Rata media anno per anno', description: 'Rata mensile media di ogni anno: variabile nello scenario scelto e fisso offerto.', inputs: ['profilo'],
+  fn: (profilo) => {
+    const P = profiloMap(profilo); if (!K.haMutuo(P)) return []; const o = K.offerta(P), V = K.mutuoOggi(P, Math.max(0, num(P.mutuo_tasso) + o.delta)), F = K.mutuoFisso(num(P.mutuo_debito), o.tasso, r0(o.anni * 12)), s = meseIdx(P.mutuo_riferimento), m = new Map();
+    const add = (a, k) => a.forEach((x, i) => { if (i && i === a.length - 1) return; // l'ultima rata è solo il resto
+       const y = Math.floor((s + i) / 12), q = m.get(y) || {anno: y, v: 0, nv: 0, f: 0, nf: 0}; q[k] += x.rata; q['n' + k]++; m.set(y, q); }); add(V, 'v'); add(F, 'f');
+    return Array.from(m.values()).sort((a, b) => a.anno - b.anno).map(q => ({anno: q.anno, variabile: q.nv ? r0(q.v / q.nv) : null, fisso: q.nf ? r0(q.f / q.nf) : null}));
+  }
+});
+
+// ───────── Piano: scenari ─────────
+// Uno scenario salvato è una riga di questa persona. Campo vuoto = com'è oggi. «piano» e «bisogni» sono pronti e non si salvano.
+const parse = (v, d) => { if (v && typeof v === 'object') return v; try { const o = JSON.parse(v); return o && typeof o === 'object' ? o : d; } catch (e) { return d; } };
+K.CAMPI = ['entrate', 'ob_b', 'ob_d', 'ob_r', 'pac', 'rend', 'fondo', 'liquidita', 'm_debito', 'm_tasso', 'm_anni'];
+K.leggiScenario = (r) => { const s = {id: r.id, nome: r.nome || 'Scenario', aggiornato: r.aggiornato || '', periodo: r.periodo || 'tutto', voci: parse(r.voci, {}), abb: parse(r.abb, {}), extra: parse(r.extra, [])}; K.CAMPI.forEach(k => { s[k] = num(r[k]); }); return s; };
+K.vuoto = () => { const s = {id: null, nome: 'Senza cambiare niente', aggiornato: '', periodo: 'tutto', voci: {}, abb: {}, extra: []}; K.CAMPI.forEach(k => { s[k] = null; }); return s; };
+K.PRONTI = [{id: 'piano', nome: 'Piano consigliato'}, {id: 'bisogni', nome: 'Solo sui bisogni'}, {id: 'base', nome: 'Senza cambiare niente'}];
+K.listaScenari = (rows) => (rows || []).filter(r => r && r.id && r.voci !== undefined).map(K.leggiScenario).sort((a, b) => String(b.aggiornato).localeCompare(String(a.aggiornato)));
+K.pronto = (id) => { const p = K.PRONTI.find(x => x.id === id); return p ? {...K.vuoto(), id, nome: p.nome, auto: id} : null; };
+K.scenarioAttivo = (rows, P) => { const bz = (dash.params() || {}).bozza; if (bz) { const o = parse(bz, null); if (o) return K.leggiScenario(o); }
+  const p = String((dash.params() || {}).scenario || ''), l = K.listaScenari(rows); if (p) return K.pronto(p) || l.find(s => s.id === p) || K.pronto('piano'); const u = l[0]; return u && P && u.aggiornato >= String(P.piano_aggiornato || '') ? u : K.pronto('piano'); };
+
+const cache = new WeakMap();
+const aggrega = (rows) => { if (cache.has(rows)) return cache.get(rows); const mesi = mesiCompleti(rows), n = mesi.length || 1, tot = new Map(), g = new Map(); let E = 0; rows.forEach(r => { if (!mesi.includes(r.mese)) return; if (r.tipo === 'Entrata') E += +r.importo; else if (uscita(r)) { tot.set(r.sottocategoria, (tot.get(r.sottocategoria) || 0) - +r.importo); if (!g.has(r.sottocategoria)) g.set(r.sottocategoria, gruppoDi(r)); } }); const o = {n, tot, g, E: E / n}; cache.set(rows, o); return o; };
+const mens = (p, f) => String(f || '').startsWith('ann') ? p / 12 : p;
+
+K.simula = (tutti, voci, abbonamenti, profilo, saldi, s) => {
+  s = s || K.vuoto(); const P = profiloMap(profilo), A = aggrega(tutti); const E0 = A.E, E = s.entrate ?? E0;
+  const nRes = P.mutuo_riferimento ? mesiTra(P.mutuo_riferimento, P.mutuo_scadenza) : 0, D0 = num(P.mutuo_debito) || 0, t0 = num(P.mutuo_tasso) || 0; const rata0 = num(P.mutuo_rata) ?? rataFissa(D0, t0, nRes);
+  const casa = K.haMutuo(P); const mt = !casa ? null : s.auto === 'piano' || s.auto === 'bisogni' ? num(P.offerta_tasso) : s.m_tasso, ma = !casa ? null : s.auto === 'piano' || s.auto === 'bisogni' ? num(P.offerta_anni) : s.m_anni; const cambia = casa && (mt !== null || ma !== null || s.m_debito !== null);
+  const rataS = cambia ? rataFissa(s.m_debito ?? D0, mt ?? t0, ma ? r0(ma * 12) : nRes) : rata0;
+  const abb = (abbonamenti || []).map(a => { const p0 = num(a.prezzo) || 0, a0 = a.stato === 'attivo', o = s.abb[a.nome] || {}, p = num(o.p) ?? p0, at = typeof o.a === 'boolean' ? o.a : a0; return {nome: a.nome, prezzo: p, attivo: at, prezzo0: p0, attivo0: a0, base: a0 ? mens(p0, a.frequenza) : 0, scenario: at ? mens(p, a.frequenza) : 0, extra: false}; })
+    .concat((Array.isArray(s.extra) ? s.extra : []).map(x => ({nome: String(x.n || 'Nuovo'), prezzo: num(x.p) || 0, attivo: x.a !== false, prezzo0: 0, attivo0: false, base: 0, scenario: x.a !== false ? mens(num(x.p) || 0, x.f) : 0, extra: true})));
+  const abb0 = abb.reduce((a, r) => a + r.base, 0), abbS = abb.reduce((a, r) => a + r.scenario, 0);
+  const cfg = vociCfg(voci), usate = new Set(cfg.flatMap(v => v.sc)), altre = new Map(); A.tot.forEach((v, k) => { if (usate.has(k)) return; const g = A.g.get(k), nome = 'Altro: ' + g.toLowerCase(), e = altre.get(nome) || {gruppo: g, voce: nome, sc: [], natura: 'variabile', calcolo: '', previsto: null, budget: null, azione: ''}; e.sc.push(k); altre.set(nome, e); });
+  const righe = cfg.concat(Array.from(altre.values())).map(v => {
+    const media = v.sc.reduce((a, k) => a + (A.tot.get(k) || 0), 0) / A.n; let base, sc, budget = v.budget;
+    if (budget === null && v.taglio && !v.calcolo) budget = r0((v.previsto ?? media) * (1 - v.taglio) / 5) * 5;
+    if (v.calcolo === 'mutuo' && !casa) { base = v.previsto ?? media; sc = num(s.voci[v.voce]) ?? base; budget = null; }
+    else if (v.calcolo === 'mutuo') { base = rata0; sc = rataS; budget = num(P.offerta_tasso) === null ? null : rataFissa(D0, num(P.offerta_tasso), r0((num(P.offerta_anni) || nRes / 12) * 12)); }
+    else if (v.calcolo === 'abbonamenti') { base = abb0; sc = abbS; budget = null; }
+    else { base = v.previsto ?? media; const auto = budget !== null && budget < base - 1 && (s.auto === 'piano' || (s.auto === 'bisogni' && v.gruppo === 'Bisogni')); sc = num(s.voci[v.voce]) ?? (auto ? budget : base); }
+    return {voce: v.voce, gruppo: v.gruppo, natura: v.natura, calcolo: v.calcolo, azione: v.azione, media, base, scenario: sc, budget};
+  });
+  const q = (k, En) => { const S = (g) => righe.filter(r => r.gruppo === g).reduce((a, r) => a + r[k], 0), B = S('Bisogni'), D = S('Desideri'), C = S('Contanti'), t = B + D || 1; return {B: B + C * B / t, D: D + C * D / t, R: En - B - D - C}; };
+  const q0 = q('base', E0), qs = q('scenario', E); const ob = s.ob_r ?? num(P.obiettivo_risparmio) ?? 20, obD = s.ob_d ?? num(P.obiettivo_desideri) ?? 30, obB = s.ob_b ?? num(P.obiettivo_bisogni) ?? 50;
+  const pac = s.pac ?? num(P.pac_mensile) ?? 0, rend = s.rend ?? num(P.rendimento_pac) ?? 0, fm = s.fondo ?? num(P.fondo_emergenza_mesi) ?? 6; const sf = (saldi || []).find(r => r.voce === 'Saldo finale'), liq = s.liquidita ?? (sf ? num(sf.saldo) : 0) ?? 0;
+  const vari = righe.filter(r => r.gruppo === 'Contanti' || (r.natura === 'variabile' && !r.calcolo)).reduce((a, r) => a + r.scenario, 0);
+  return {s, P, E0, E, righe, abb, q0, q: qs, ob, obD, obB, pac, rend, fm, liq, fondo: qs.B * fm, vari, rata0, rataS, mt: mt ?? t0, ma: ma ?? nRes / 12, cambia, D0};
 };
+const IN = ['tutti', 'voci', 'abbonamenti', 'profilo', 'saldi', 'scenari'];
 
-// Aggregati per mese (calcolati una volta per insieme di movimenti)
-const aggCache = new WeakMap();
-const aggregati = (movimenti) => {
-  if (aggCache.has(movimenti)) return aggCache.get(movimenti);
-  const perMese = new Map(); // mese -> {entrate, sc: Map(sottocategoria -> uscita positiva), kak: Map(sottocategoria -> kakebo)}
-  const kak = new Map();
-  movimenti.forEach(r => {
-    let o = perMese.get(r.mese); if (!o) { o = {entrate:0, sc:new Map()}; perMese.set(r.mese, o); }
-    if (r.tipo === 'Entrata') o.entrate += +r.importo;
-    else if (uscita(r)) {
-      const k = r.sottocategoria; o.sc.set(k, (o.sc.get(k)||0) - (+r.importo));
-      if (!kak.has(k)) kak.set(k, r.tipo === 'Uscita non dettagliata' ? 'Non dettagliate' : r.kakebo);
-    }
-  });
-  const res = {perMese, kak}; aggCache.set(movimenti, res); return res;
-};
+dash.calc('scelte', {title: 'Scenari', description: 'Gli scenari pronti e quelli salvati da voi, con la quota di risparmio.', inputs: IN,
+  fn: (tutti, voci, abbonamenti, profilo, saldi, scenari) => K.PRONTI.map(p => K.pronto(p.id)).concat(K.listaScenari(scenari)).map(s => { const m = K.simula(tutti, voci, abbonamenti, profilo, saldi, s); return {id: s.id, nome: s.nome, pronto: s.auto ? 1 : 0, risparmio: r0(m.q.R), quota: m.E > 0 ? r1(m.q.R / m.E * 100) : 0}; })});
 
-const gruppoDiSottocategoria = (kakebo, sc) => kakebo === 'Non dettagliate' ? 'Contanti'
-  : (kakebo === 'Sopravvivenza' || (kakebo === 'Extra e imprevisti' && sc !== 'Regali e ricorrenze')) ? 'Bisogni' : 'Desideri';
+dash.calc('voci_piano', {title: 'Le mosse del piano', description: 'Per ogni voce: quanto spendete di solito al mese (o il valore già noto), quanto nel piano, e quanto si libera.', inputs: IN,
+  fn: (tutti, voci, abbonamenti, profilo, saldi, scenari) => { const m = K.simula(tutti, voci, abbonamenti, profilo, saldi, K.scenarioAttivo(scenari, profiloMap(profilo)));
+    return m.righe.map(r => ({voce: r.voce, gruppo: r.gruppo, calcolo: r.calcolo === 'mutuo' && !K.haMutuo(m.P) ? '' : r.calcolo, azione: r.azione, base: r0(r.base), scenario: r0(r.scenario), budget: r.budget === null ? null : r0(r.budget), libera: r0(r.base) - r0(r.scenario), libera_anno: (r0(r.base) - r0(r.scenario)) * 12})); }});
 
-// Il cuore: dato lo scenario, calcola ogni voce, i totali, il mutuo e il Kakebo del mese.
-K.simula = (ctx, scen) => {
-  const {movimenti, voci, abbonamenti, profilo, saldi} = ctx;
-  const s = scen || K.vuoto();
-  const P = profiloMap(profilo);
-  const mesi = mesiPeriodo(movimenti, s.periodo); const n = Math.max(mesi.length, 1);
-  const A = aggregati(movimenti);
-  const tot = new Map(); let entrateTot = 0;
-  mesi.forEach(m => { const o = A.perMese.get(m); if (!o) return; entrateTot += o.entrate; o.sc.forEach((v,k) => tot.set(k, (tot.get(k)||0) + v)); });
-  const media = (scs) => scs.reduce((a,k) => a + (tot.get(k)||0), 0) / n;
-  const E0 = entrateTot / n;
-  const E = s.entrate ?? E0;
+dash.calc('piano', {title: 'Risultato del piano', description: 'Risparmio, quote e distanza dall\'obiettivo dello scenario scelto, contro oggi.', inputs: IN,
+  fn: (tutti, voci, abbonamenti, profilo, saldi, scenari) => { const m = K.simula(tutti, voci, abbonamenti, profilo, saldi, K.scenarioAttivo(scenari, profiloMap(profilo))); const ob = m.E * m.ob / 100, q1 = (v, e) => e > 0 ? r1(v / e * 100) : 0;
+    return [{id: m.s.id, nome: m.s.nome, pronto: m.s.auto ? 1 : 0, entrate: r0(m.E), base: r0(m.q0.R), base_quota: q1(m.q0.R, m.E0), risparmio: r0(m.q.R), risparmio_anno: r0(m.q.R) * 12, quota: q1(m.q.R, m.E), bisogni: r0(m.q.B), desideri: r0(m.q.D), bisogni_quota: q1(m.q.B, m.E), desideri_quota: q1(m.q.D, m.E),
+      delta: r0(m.q.R) - r0(m.q0.R), obiettivo: r0(ob), obiettivo_quota: m.ob, manca: Math.max(r0(ob) - r0(m.q.R), 0), settimana: r0(m.vari * 12 / 52), fondo: r0(m.fondo), fondo_mesi: m.fm, mesi_fondo: m.liq >= m.fondo ? 0 : m.q.R - m.pac > 0 ? Math.ceil((m.fondo - m.liq) / (m.q.R - m.pac)) : null,
+      rata: r0(m.rataS), rata_base: r0(m.rata0), tasso: m.mt, anni: r1(m.ma), surroga: m.cambia ? 1 : 0}]; }});
 
-  // Mutuo
-  const debito0 = num(P.mutuo_debito) || 0, tasso0 = num(P.mutuo_tasso) || 0;
-  const nRes = P.mutuo_riferimento && P.mutuo_scadenza ? mesiTra(P.mutuo_riferimento, P.mutuo_scadenza) : 0;
-  const debito = s.m_debito ?? debito0, tasso = s.m_tasso ?? tasso0, nSc = s.m_anni ? Math.round(s.m_anni*12) : nRes;
-  const rata0 = rataMutuo(debito0, tasso0, nRes), rataSc = rataMutuo(debito, tasso, nSc);
+dash.calc('abb', {title: 'Abbonamenti', description: 'Gli abbonamenti con il prezzo di oggi e lo stato nello scenario.', inputs: IN,
+  fn: (tutti, voci, abbonamenti, profilo, saldi, scenari) => K.simula(tutti, voci, abbonamenti, profilo, saldi, K.scenarioAttivo(scenari, profiloMap(profilo))).abb.map(a => ({nome: a.nome, prezzo: a.prezzo, attivo: a.attivo ? 1 : 0, attivo0: a.attivo0 ? 1 : 0, extra: a.extra ? 1 : 0, mese: Math.round(a.scenario * 100) / 100}))});
 
-  // Abbonamenti
-  const mensile = (prezzo, freq) => String(freq||'').startsWith('ann') ? prezzo/12 : prezzo;
-  const abbRows = (abbonamenti || []).map(a => {
-    const prezzo0 = num(a.prezzo) || 0, attivo0 = String(a.stato||'').toLowerCase() === 'attivo';
-    const o = s.abb[a.nome] || {};
-    const prezzo = num(o.p) ?? prezzo0, attivo = typeof o.a === 'boolean' ? o.a : attivo0;
-    return {nome:a.nome, frequenza:a.frequenza || 'mensile', note:a.note || '', prezzo_base:prezzo0, attivo_base:attivo0, prezzo, attivo,
-      base:attivo0 ? mensile(prezzo0, a.frequenza) : 0, scenario:attivo ? mensile(prezzo, a.frequenza) : 0, extra:false};
-  });
-  (Array.isArray(s.extra) ? s.extra : []).forEach(x => {
-    const prezzo = num(x.p) || 0, attivo = x.a !== false;
-    abbRows.push({nome:String(x.n||'Nuovo'), frequenza:x.f || 'mensile', note:'Aggiunto nello scenario', prezzo_base:0, attivo_base:false, prezzo, attivo,
-      base:0, scenario:attivo ? mensile(prezzo, x.f) : 0, extra:true});
-  });
-  const abb0 = abbRows.reduce((a,r)=>a+r.base,0), abbSc = abbRows.reduce((a,r)=>a+r.scenario,0);
+dash.calc('cinque', {title: 'Tra 5 anni', description: 'Soldi accumulati sul conto e nel PAC se ogni mese va come nello scenario, contro come oggi.', inputs: IN,
+  fn: (tutti, voci, abbonamenti, profilo, saldi, scenari) => { const m = K.simula(tutti, voci, abbonamenti, profilo, saldi, K.scenarioAttivo(scenari, profiloMap(profilo))); const st = meseIdx(m.P.inizio_simulazione || new Date().toISOString().slice(0, 7)), p0 = num(m.P.pac_mensile) ?? 0; let c = m.liq, cb = m.liq, v = num(m.P.pac_valore) ?? 0, vb = v; const out = [{mese: idxMese(st - 1), piano: r0(c + v), oggi: r0(cb + vb), pac: r0(v)}];
+    for (let i = 0; i < 60; i++) { c += m.q.R - m.pac; cb += m.q0.R - p0; v = v * (1 + m.rend / 1200) + m.pac; vb = vb * (1 + m.rend / 1200) + p0; out.push({mese: idxMese(st + i), piano: r0(c + v), oggi: r0(cb + vb), pac: r0(v)}); } return out; }});
 
-  // Voci configurate + quelle non configurate (raccolte per gruppo, così i totali restano completi)
-  const cfg = vociCfg(voci);
-  const usate = new Set(cfg.flatMap(v => v.sc));
-  const extra = new Map();
-  tot.forEach((v,k) => { if (usate.has(k)) return; const g = gruppoDiSottocategoria(A.kak.get(k), k); const nome = 'Altre voci: ' + g.toLowerCase();
-    const e = extra.get(nome) || {ordine:900, gruppo:g, voce:nome, sc:[], natura:'variabile', calcolo:'', previsto:null, budget:null, taglio:null, azione:'Sottocategorie non assegnate a una voce del budget.'};
-    e.sc.push(k); extra.set(nome, e); });
-  const tutte = cfg.concat(Array.from(extra.values()));
-  const righe = tutte.map(v => {
-    const med = media(v.sc);
-    let base, sc, manuale = false;
-    if (v.calcolo === 'mutuo') { base = rata0; sc = rataSc; }
-    else if (v.calcolo === 'abbonamenti') { base = abb0; sc = abbSc; }
-    else {
-      base = v.previsto ?? med;
-      const o = num(s.voci[v.voce]);
-      sc = o ?? base; manuale = o !== null;
-    }
-    return {voce:v.voce, gruppo:v.gruppo, natura:v.natura, calcolo:v.calcolo, media:med, base, scenario:sc, budget:v.budget, manuale, azione:v.azione};
-  });
+// ───────── 100 euro ─────────
+dash.calc('cento', {title: 'Di ogni 100 € che entrano', description: 'Come si dividono 100 € di entrate tra bisogni, desideri e risparmio: finora, nel piano scelto e nell\'obiettivo. I contanti sono divisi in proporzione.', inputs: ['tutti', 'profilo', 'piano'],
+  fn: (tutti, profilo, piano) => { const P = profiloMap(profilo), mesi = mesiCompleti(tutti), n = mesi.length || 1; const g = {Bisogni: 0, Desideri: 0, Contanti: 0}; let E = 0; tutti.forEach(r => { if (!mesi.includes(r.mese)) return; if (r.tipo === 'Entrata') E += +r.importo; else if (uscita(r)) g[gruppoDi(r)] -= +r.importo; });
+    if (E <= 0) return [];
+    const t = g.Bisogni + g.Desideri || 1, B = g.Bisogni * (1 + g.Contanti / t), D = g.Desideri * (1 + g.Contanti / t), p = piano[0]; const ob = [num(P.obiettivo_bisogni) ?? 50, num(P.obiettivo_desideri) ?? 30, num(P.obiettivo_risparmio) ?? 20];
+    const f = (stato, v, En) => ['Bisogni', 'Desideri', 'Risparmio'].map((k, i) => ({stato, gruppo: k, quota: r1(v[i] / En * 100), mese: r0(v[i])}));
+    return [...f('finora', [B / n, D / n, (E - B - D) / n], E / n), ...f('piano', [p.bisogni, p.desideri, p.risparmio], p.entrate), ...f('obiettivo', ob.map(x => x * E / n / 100), E / n)]; }});
+dash.calc('fette', {title: 'Cosa c\'è dentro', description: 'Le voci più grandi di bisogni e desideri, in euro su 100 di entrate e in media al mese.', inputs: ['tutti', 'voci'],
+  fn: (tutti, voci) => { const A = aggrega(tutti), cfg = vociCfg(voci); return cfg.filter(v => v.gruppo !== 'Contanti').map(v => { const m = v.sc.reduce((a, k) => a + (A.tot.get(k) || 0), 0) / A.n; return {gruppo: v.gruppo, voce: v.voce, mese: r0(m), quota: A.E > 0 ? r1(m / A.E * 100) : 0}; }).filter(x => x.mese > 0).sort((a, b) => b.mese - a.mese); }});
 
-  const somma = (rows, k, f) => rows.filter(f).reduce((a,r)=>a+r[k],0);
-  const quote = (k, Eref) => {
-    const B = somma(righe,k,r=>r.gruppo==='Bisogni'), D = somma(righe,k,r=>r.gruppo==='Desideri'), C = somma(righe,k,r=>r.gruppo==='Contanti');
-    const Bt = B + (B+D ? C*B/(B+D) : 0), Dt = D + (B+D ? C*D/(B+D) : 0);
-    return {B, D, C, Bt, Dt, R: Eref - B - D - C};
-  };
-  const q0 = quote('base', E0), q = quote('scenario', E);
-  const ob_b = s.ob_b ?? num(P.obiettivo_bisogni) ?? 50, ob_d = s.ob_d ?? num(P.obiettivo_desideri) ?? 30, ob_r = s.ob_r ?? num(P.obiettivo_risparmio) ?? 20;
-  const gap0 = E0*ob_r/100 - q0.R, gap = E*ob_r/100 - q.R;
-  const pac = s.pac ?? num(P.pac_mensile) ?? 0, rend = s.rend ?? num(P.rendimento_pac) ?? 0, fondoMesi = s.fondo ?? num(P.fondo_emergenza_mesi) ?? 6;
-  const sf = (saldi || []).find(r => r.voce === 'Saldo finale');
-  const liquidita = s.liquidita ?? (sf ? num(sf.saldo) : 0) ?? 0;
-  const fondo = q.Bt * fondoMesi;
-  const alMeseConto = q.R - pac;
-  const mesiFondo = liquidita >= fondo ? 0 : (alMeseConto > 0 ? Math.ceil((fondo - liquidita) / alMeseConto) : null);
-  const rate = somma(righe,'scenario',r=>r.natura==='debito');
-  const fisse = somma(righe,'scenario',r=>r.gruppo!=='Contanti' && (r.natura==='fissa' || r.natura==='debito' || r.natura==='annuale'));
-  const variabili = somma(righe,'scenario',r=>r.gruppo==='Contanti' || r.natura==='variabile');
-  const accantonare = somma(righe,'scenario',r=>r.natura==='annuale');
-  const obiettivoEuro = E*ob_r/100, disponibile = E - obiettivoEuro - fisse;
-  return {s, P, mesi, n, E0, E, righe, abbRows, q0, q, ob_b, ob_d, ob_r, gap0, gap, pac, rend, fondoMesi, liquidita, fondo, alMeseConto, mesiFondo,
-    rata0, rataSc, debito, tasso, nRes, nSc, tasso0, debito0, rate, fisse, variabili, accantonare, obiettivoEuro, disponibile};
-};
+dash.calc('periodi', {title: 'I periodi speciali', description: 'Quanto è costato in più ogni periodo, nelle voci collegate, rispetto a una stagione normale.', inputs: ['tutti', 'eventi'],
+  fn: (tutti, eventi) => { const nn = (s) => String(s).replace(/,/g, ''), n = mesiCompleti(tutti).length || 1; return (eventi || []).map(e => { const v = String(e.sottocategorie).split('|').map(nn), R = tutti.filter(r => spesa(r) && v.includes(nn(r.sottocategoria))); const nel = -R.filter(r => r.data >= e.dal && r.data <= e.al).reduce((a, r) => a + +r.importo, 0), gg = (new Date(e.al) - new Date(e.dal)) / 864e5 + 1, med = -R.reduce((a, r) => a + +r.importo, 0) / (n * 30.4) * gg; return {ordine: +e.ordine, nome: e.nome, dal: e.dal, al: e.al, sottocategorie: e.sottocategorie, in_piu: r0(nel - med), perche: e.perche}; }).sort((a, b) => a.dal.localeCompare(b.dal)); }});
 
-const ctxDi = (movimenti, voci, abbonamenti, profilo, saldi) => ({movimenti, voci, abbonamenti, profilo, saldi});
-const SIM_INPUTS = ['movimenti','voci','abbonamenti','profilo','saldi','scenari'];
-const r0 = (v) => Math.round(v);
-
-dash.calc('simscenari', {
-  title: 'Scenari salvati',
-  description: 'Gli scenari che avete salvato nel simulatore, dal più recente, più «Com\'è oggi».',
-  inputs: ['scenari'],
-  fn: (scenari) => [{id:'base', nome:'Com\'è oggi (nessuna modifica)', aggiornato:''}].concat(K.listaScenari(scenari).map(s => ({id:s.id, nome:s.nome, aggiornato:s.aggiornato})))
-});
-
-dash.calc('simvoci', {
-  title: 'Simulatore: voci di spesa',
-  description: 'Per ogni voce del budget: media del periodo scelto, valore di partenza (media o previsione nota), valore dello scenario e quanto cambia il risparmio, in euro, in punti sulle entrate e in quota della distanza dall\'obiettivo.',
-  inputs: SIM_INPUTS,
-  fn: (movimenti, voci, abbonamenti, profilo, saldi, scenari) => {
-    const m = K.simula(ctxDi(movimenti, voci, abbonamenti, profilo, saldi), K.scenarioAttivo(scenari));
-    return m.righe.map(r => {
-      const risparmio = r.base - r.scenario;
-      return {voce:r.voce, gruppo:r.gruppo, natura:r.natura, calcolo:r.calcolo, media:r0(r.media), base:r0(r.base), scenario:r0(r.scenario), budget:r.budget,
-        risparmio_mese:r0(risparmio), risparmio_anno:r0(risparmio*12), punti:pct1(risparmio/m.E*100),
-        quota_distanza: m.gap0 > 0 ? pct1(risparmio/m.gap0*100) : null, manuale:r.manuale};
-    });
-  }
-});
-
-dash.calc('simtot', {
-  title: 'Simulatore: risultato dello scenario',
-  description: 'Entrate, bisogni, desideri e risparmio dello scenario contro com\'è oggi e contro l\'obiettivo; mutuo, rate sul reddito, fondo di emergenza e Kakebo del mese.',
-  inputs: SIM_INPUTS,
-  fn: (movimenti, voci, abbonamenti, profilo, saldi, scenari) => {
-    const m = K.simula(ctxDi(movimenti, voci, abbonamenti, profilo, saldi), K.scenarioAttivo(scenari));
-    const delta = m.q.R - m.q0.R;
-    return [{nome:m.s.nome, periodo:PERIODI[m.s.periodo] || PERIODI.tutto, mesi:m.n,
-      entrate_base:r0(m.E0), entrate:r0(m.E),
-      bisogni:r0(m.q.Bt), desideri:r0(m.q.Dt), contanti:r0(m.q.C),
-      bisogni_quota:pct1(m.q.Bt/m.E*100), desideri_quota:pct1(m.q.Dt/m.E*100),
-      risparmio:r0(m.q.R), risparmio_anno:r0(m.q.R*12), risparmio_quota:pct1(m.q.R/m.E*100),
-      risparmio_base:r0(m.q0.R), risparmio_base_anno:r0(m.q0.R*12), risparmio_base_quota:pct1(m.q0.R/m.E0*100),
-      delta:r0(delta), delta_anno:r0(delta*12), delta_punti:pct1(m.q.R/m.E*100 - m.q0.R/m.E0*100),
-      ob_b:m.ob_b, ob_d:m.ob_d, ob_r:m.ob_r, obiettivo:r0(m.obiettivoEuro), obiettivo_anno:r0(m.obiettivoEuro*12),
-      distanza:r0(Math.max(m.gap,0)), distanza_anno:r0(Math.max(m.gap,0)*12), distanza_punti:pct1(Math.max(m.gap,0)/m.E*100),
-      distanza_base:r0(Math.max(m.gap0,0)), oltre:r0(Math.max(m.q.R - m.obiettivoEuro, 0)), coperto: m.gap0 > 0 ? pct1(Math.min(delta/m.gap0, 9.99)*100) : null,
-      pac:r0(m.pac), sul_conto:r0(m.alMeseConto), sul_conto_anno:r0(m.alMeseConto*12),
-      rata:r0(m.rataSc), rata_base:r0(m.rata0), tasso:m.tasso, tasso_base:m.tasso0, anni:pct1(m.nSc/12),
-      rate_quota:pct1(m.rate/m.E*100), soglia_rate:num(m.P.soglia_rata_reddito) ?? 33,
-      fondo:r0(m.fondo), fondo_mesi:m.fondoMesi, liquidita:r0(m.liquidita), mesi_fondo:m.mesiFondo,
-      kk_entrate:r0(m.E), kk_risparmio:r0(m.obiettivoEuro), kk_fisse:r0(m.fisse), kk_disponibile:r0(m.disponibile),
-      kk_settimana:r0(m.disponibile/(52/12)), kk_variabili:r0(m.variabili), kk_margine:r0(m.disponibile - m.variabili),
-      kk_accantonare:r0(m.accantonare)}];
-  }
-});
-
-dash.calc('simabb', {
-  title: 'Simulatore: abbonamenti',
-  description: 'Abbonamenti dell\'elenco con stato e prezzo di oggi e quelli dello scenario, in euro al mese.',
-  inputs: SIM_INPUTS,
-  fn: (movimenti, voci, abbonamenti, profilo, saldi, scenari) => {
-    const m = K.simula(ctxDi(movimenti, voci, abbonamenti, profilo, saldi), K.scenarioAttivo(scenari));
-    return m.abbRows.map(a => ({nome:a.nome, frequenza:a.frequenza, note:a.note, prezzo:a.prezzo, attivo:a.attivo, attivo_base:a.attivo_base, extra:a.extra,
-      base:Math.round(a.base*100)/100, scenario:Math.round(a.scenario*100)/100}));
-  }
-});
-
-dash.calc('simmutuo', {
-  title: 'Simulatore: mutuo',
-  description: 'Rata, interessi del primo mese e interessi fino alla fine per il mutuo di oggi, per due rialzi del variabile e per lo scenario, con e senza allungamento a 30 anni.',
-  inputs: SIM_INPUTS,
-  fn: (movimenti, voci, abbonamenti, profilo, saldi, scenari) => {
-    const m = K.simula(ctxDi(movimenti, voci, abbonamenti, profilo, saldi), K.scenarioAttivo(scenari));
-    const riga = (variante, debito, tasso, n) => { const rata = rataMutuo(debito, tasso, n);
-      return {variante, tasso, anni:pct1(n/12), rata:r0(rata), interessi_mese:r0(debito*tasso/1200), interessi_totali:r0(rata*n - debito), differenza:r0(rata - m.rata0), quota_entrate:pct1(rata/m.E*100)}; };
-    const out = [riga('Oggi', m.debito0, m.tasso0, m.nRes)];
-    if ((m.P.mutuo_tipo || 'variabile') === 'variabile') { out.push(riga('Variabile +0,5 punti', m.debito0, m.tasso0 + 0.5, m.nRes)); out.push(riga('Variabile +1 punto', m.debito0, m.tasso0 + 1, m.nRes)); }
-    out.push(riga('Scenario', m.debito, m.tasso, m.nSc));
-    if (m.nSc !== 360) out.push(riga('Scenario allungato a 30 anni', m.debito, m.tasso, 360));
-    return out;
-  }
-});
-
-dash.calc('simproj', {
-  title: 'Simulatore: proiezione a 5 anni',
-  description: 'Mese per mese, soldi accumulati sul conto e nel PAC se lo scenario si ripete ogni mese, contro com\'è oggi, con l\'obiettivo del fondo di emergenza.',
-  inputs: SIM_INPUTS,
-  fn: (movimenti, voci, abbonamenti, profilo, saldi, scenari) => {
-    const m = K.simula(ctxDi(movimenti, voci, abbonamenti, profilo, saldi), K.scenarioAttivo(scenari));
-    const pacBase = num(m.P.pac_mensile) ?? 0, pacVal0 = num(m.P.pac_valore) ?? 0;
-    const start = m.P.inizio_simulazione || new Date().toISOString().slice(0,7);
-    let conto = m.liquidita, contoBase = m.liquidita, pacV = pacVal0, pacB = pacVal0;
-    const out = [];
-    for (let i = 0; i < 60; i++) {
-      const idx = meseIdx(start) + i, mese = Math.floor(idx/12) + '-' + String(idx%12 + 1).padStart(2,'0');
-      conto += m.q.R - m.pac; contoBase += m.q0.R - pacBase;
-      pacV = pacV*(1 + m.rend/1200) + m.pac; pacB = pacB*(1 + m.rend/1200) + pacBase;
-      out.push({mese, conto:r0(conto), pac:r0(pacV), totale:r0(conto + pacV), conto_base:r0(contoBase), totale_base:r0(contoBase + pacB), fondo:r0(m.fondo)});
-    }
-    return out;
-  }
-});
-
-dash.calc('simcmp', {
-  title: 'Simulatore: scenari a confronto',
-  description: 'Per ogni scenario salvato e per com\'è oggi: risparmio al mese e all\'anno, quote sulle entrate e distanza dall\'obiettivo.',
-  inputs: SIM_INPUTS,
-  fn: (movimenti, voci, abbonamenti, profilo, saldi, scenari) => {
-    const ctx = ctxDi(movimenti, voci, abbonamenti, profilo, saldi);
-    return [K.vuoto()].concat(K.listaScenari(scenari)).map(s => {
-      const m = K.simula(ctx, s);
-      return {id:s.id || 'base', nome:s.id ? s.nome : 'Com\'è oggi', risparmio:r0(m.q.R), risparmio_anno:r0(m.q.R*12), risparmio_quota:pct1(m.q.R/m.E*100),
-        bisogni_quota:pct1(m.q.Bt/m.E*100), desideri_quota:pct1(m.q.Dt/m.E*100), obiettivo:m.ob_b + '/' + m.ob_d + '/' + m.ob_r,
-        distanza:r0(Math.max(m.gap,0)), rata:r0(m.rataSc)};
-    });
-  }
-});
+dash.calc('fonti', {title: 'Fin dove arrivano i dati', description: 'Per ogni conto o carta: numero di movimenti, prima e ultima data.', inputs: ['tutti'],
+  fn: (tutti) => { const m = new Map(); tutti.forEach(r => { if (/stima/i.test(r.fonte)) return; const o = m.get(r.fonte) || {fonte: r.fonte, movimenti: 0, dal: r.data, al: r.data}; o.movimenti++; if (r.data < o.dal) o.dal = r.data; if (r.data > o.al) o.al = r.data; m.set(r.fonte, o); }); return Array.from(m.values()).sort((a, b) => b.movimenti - a.movimenti); }});

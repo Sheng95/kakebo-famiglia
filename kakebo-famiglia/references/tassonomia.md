@@ -25,7 +25,7 @@ Usa questi nomi: i calcoli e il file voci.csv li cercano così come sono scritti
 
 **Contanti**: Prelievi contanti
 
-**Entrate**: Stipendio titolare · Stipendio partner · Lavoro autonomo · Assegno unico e bonus · Welfare aziendale (buoni pasto e buoni acquisto) · Regali e rimborsi da amici e parenti · Altre entrate (INPS, rimborsi fiscali)
+**Entrate**: Stipendio · Stipendio titolare · Stipendio partner · Lavoro autonomo · Assegno unico e bonus · Welfare aziendale (buoni pasto e buoni acquisto) · Regali e rimborsi da amici e parenti · Altre entrate (INPS, rimborsi fiscali)
 
 **Giroconti**: Giroconto verso <fonte> · Risparmio / PAC · Giroconto tra conti di famiglia
 

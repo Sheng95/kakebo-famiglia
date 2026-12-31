@@ -20,8 +20,8 @@ U, IN, G, ND = 'Uscita', 'Entrata', 'Giroconto', 'Uscita non dettagliata'
 # (regex sulla descrizione in maiuscolo, tipo, kakebo, sottocategoria, bambini)
 BASE = [
     # giroconti e contanti (da verificare: dipendono dalle carte della famiglia)
-    (r'RICARICA (CARTA )?PREPAGATA', G, '', 'Giroconto verso Prepagata', False),
-    (r'AMERICAN EXPRESS|\bAMEX\b', G, '', 'Giroconto verso American Express', False),
+    (r'RICARICA (CARTA )?PREPAGATA', G, '', 'Giroconto verso Carta prepagata', False),
+    (r'AMERICAN EXPRESS|\bAMEX\b', G, '', 'Giroconto verso Carta di credito', False),
     (r'SATISPAY', G, '', 'Giroconto verso Satispay', False),
     (r'\bPAC\b|PIANO DI ACCUMULO|FONDI COMUNI|SOTTOSCRIZIONE FONDO', G, '', 'Risparmio / PAC', False),
     (r'^COMMISSIONI|CANONE MENSILE|IMPOSTA DI BOLLO|INTERESSI E COMPETENZE', U, S, 'Spese bancarie', False),
