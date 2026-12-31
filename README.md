@@ -14,7 +14,7 @@ Il metodo è il **Kakebo** (Sopravvivenza, Optional, Cultura, Extra, con le spes
 
 Tutta la pagina sta in un file: [`kakebo.html`](kakebo.html). Funziona anche senza rete.
 
-- **Android**: scaricate il file e apritelo con Chrome.
+- **Android**: scaricate il file e apritelo con Chrome. Se la pagina avvisa che il browser non conserva i dati, scaricate la copia di sicurezza prima di chiudere, oppure usate l'indirizzo web come su iPhone.
 - **iPhone**: l'anteprima di File, Mail e WhatsApp non fa funzionare la pagina. Serve un indirizzo web: chi gestisce il repository può attivarlo con GitHub Pages (Settings → Pages → ramo `main`, cartella `/docs`). Poi da Safari: Condividi → Aggiungi alla schermata Home. Serve iOS 16.4 o successivo.
 - **Computer**: doppio clic sul file.
 
