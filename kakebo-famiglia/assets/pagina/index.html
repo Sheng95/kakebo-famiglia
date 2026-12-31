@@ -1,455 +1,313 @@
 <meta name="dash-one-writer">
-<meta name="dash-form" content="dashboard">
+<meta name="dash-form" content="freeform">
 <style>
-.kk{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-xl)}
-.kk h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
-.kk h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
-.kk h3{margin:0;font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium)}
-.kk p{margin:0;line-height:1.5}
-.kk-sub{color:var(--color-fg-muted)}
-.kk-lead{font-size:var(--cds-font-size-body);max-width:75ch}
-.kk-gap{margin-bottom:var(--cds-gap-md)}
-.kk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--cds-gap-md)}
-.kk-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-xs);min-width:0}
-.kk-lab{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
-.kk-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;white-space:nowrap}
-.kk-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
-.kk-bad{color:var(--color-bad)}.kk-ok{color:var(--color-ok)}
-.kk-cat{display:grid;grid-template-columns:minmax(110px,240px) minmax(60px,1fr) auto;gap:var(--cds-gap-sm) var(--cds-gap-md);align-items:center;font-variant-numeric:tabular-nums}
-.kk-row{display:contents}
-.kk-bar{height:14px;border-radius:3px}
-.kk-track{background:var(--cds-chart-grid);border-radius:3px;overflow:hidden}
-.kk-num{text-align:right;white-space:nowrap}
-.kk-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-xl)}
-.kk-alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--cds-gap-md)}
-.kk-alert{border-left:3px solid var(--color-warn)}
-.kk-alert.kk-red{border-left-color:var(--color-bad)}
-.kk-chart{position:relative;min-height:300px;width:100%}
-.kk-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap;font-variant-numeric:tabular-nums;z-index:3}
-.kk-chart svg text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
-.kk-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:var(--cds-gap-sm)}
-.kk-legend span{display:inline-flex;align-items:center;gap:6px}
-.kk-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
-.kk-tw{overflow:auto;max-height:520px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
-.kk table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
-.kk th,.kk td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top}
-.kk th{position:sticky;top:0;background:var(--color-panel);font-weight:var(--cds-font-weight-medium)}
-.kk td.kk-r,.kk th.kk-r{text-align:right;white-space:nowrap}
-.kk-heat td.kk-r{min-width:54px}
-.kk-hide{display:inline-flex;align-items:center;gap:6px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);cursor:pointer;user-select:none;margin-top:var(--cds-gap-xs)}
-.kk-hide input{accent-color:var(--color-fg);width:16px;height:16px;margin:0}
-.kk-ctrl{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;margin-bottom:var(--cds-gap-sm)}
-.kk-split{display:flex;height:34px;border-radius:var(--cds-radius);overflow:hidden;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
-.kk-split div{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden;min-width:0}
-.kk-two>*{min-width:0}
-#sim-leve .kk-cat{grid-template-columns:minmax(80px,160px) minmax(40px,1fr) minmax(0,auto)}
-#sim-leve .kk-num{white-space:normal}
-#sim-leve .kk-num .kk-note{display:block}
-.kk-split{position:relative;overflow:visible}
-.kk-split>div:not(.kk-tip){cursor:default}
-.kk-split>div:first-child{border-radius:var(--cds-radius) 0 0 var(--cds-radius)}
-.kk-split>div:nth-last-child(2){border-radius:0 var(--cds-radius) var(--cds-radius) 0}
-.kk-split .kk-tip{display:block;color:var(--color-fg);overflow:visible;justify-content:normal;width:auto}
-.kk-split .kk-tip[hidden]{display:none}
-.kk-splitlab{display:grid;grid-template-columns:110px 1fr;gap:var(--cds-gap-sm);align-items:center;margin-bottom:var(--cds-gap-sm)}
-.kk details summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
-.kk details ul{margin:var(--cds-gap-sm) 0 0;padding-left:1.2em;line-height:1.5}
-.kk-nav{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs) var(--cds-gap-md);font-size:var(--cds-font-size-caption);margin-top:var(--cds-gap-sm)}
-.kk-nav a{color:var(--color-fg-muted)}
-.kk-sim{container-type:inline-size}
-.kk-simbar{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm) var(--cds-gap-md);align-items:flex-end;margin-bottom:var(--cds-gap-md)}
-.kk-grow{flex:1 1 200px}
-.kk-field{display:flex;flex-direction:column;gap:4px;min-width:0}
-.kk-in{font:inherit;color:var(--color-fg);background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 8px;min-width:0;width:100%;box-sizing:border-box}
-.kk-in:focus-visible{outline:2px solid var(--color-fg);outline-offset:1px}
-.kk-num{max-width:110px;text-align:right}
-.kk-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--cds-gap-xs);margin-top:4px}
-.kk-btns,.kk-chips{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs)}
-.kk-chips{margin:var(--cds-gap-sm) 0}
-.kk-btn,.kk-chip{font:inherit;cursor:pointer;color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 10px}
-.kk-chip{padding:3px 8px;font-size:var(--cds-font-size-caption)}
-.kk-btn:hover,.kk-chip:hover{border-color:var(--color-fg-muted)}
-.kk-btn-bad{color:var(--color-bad);border-color:var(--color-bad)}
-.kk-simgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);gap:var(--cds-gap-lg);align-items:start}
-.kk-simin{display:flex;flex-direction:column;gap:var(--cds-gap-md);min-width:0}
-.kk-simres{display:flex;flex-direction:column;gap:var(--cds-gap-md);position:sticky;top:var(--cds-gap-md);min-width:0}
-@container (max-width: 760px){.kk-simgrid{grid-template-columns:minmax(0,1fr)}.kk-simres{position:static;order:-1}}
-.kk-panel{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md) var(--cds-pad-lg)}
-.kk-panel>summary{margin-bottom:var(--cds-gap-sm)}
-.kk-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--cds-gap-md)}
-.kk-addrow{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs);margin-top:var(--cds-gap-sm)}
-.kk-addrow .kk-in{flex:1 1 140px;width:auto}
-.kk-vt td{vertical-align:middle}
-.kk-grp td{font-weight:var(--cds-font-weight-medium);background:var(--color-bg)}
-.kk-acts{white-space:nowrap}
-.kk-acts .kk-chip{margin-left:2px}
-.kk-off td{color:var(--color-fg-muted)}
-.kk-tot td{font-weight:var(--cds-font-weight-medium)}
-.kk-kk{margin:var(--cds-gap-xs) 0;padding-left:1.3em;line-height:1.6}
-.kk-click{cursor:pointer}
-.kk-click:hover td,.kk-click:focus-visible td{background:var(--color-bg)}
-.kk-sel td{font-weight:var(--cds-font-weight-medium)}
-.kk-cb{width:16px;height:16px;accent-color:var(--color-fg)}
+@font-face{font-family:"Zen Maru";font-weight:500;font-display:swap;src:url({{FONT_500}}) format("woff2")}
+@font-face{font-family:"Zen Maru";font-weight:700;font-display:swap;src:url({{FONT_700}}) format("woff2")}
+@font-face{font-family:"Zen Maru";font-weight:900;font-display:swap;src:url({{FONT_900}}) format("woff2")}
+.kk{--bis:#3450A8;--des:#E07A2F;--ris:#22997E;--con:#8A8E96;--ink:var(--color-fg);--mut:var(--color-fg-muted);--bg:var(--color-bg);--pan:var(--color-panel);--lin:var(--color-border-line);--tit:"Zen Maru",var(--font-anthropic-sans),sans-serif;
+  --tin:color-mix(in oklab,var(--ink) 5%,var(--bg));max-width:1080px;margin:0 auto;font-family:var(--font-anthropic-sans),sans-serif;font-size:16px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums}
+.kk.kk-scuro{--bis:#6C86E6;--des:#E0823C;--ris:#3DB598;--con:#8F939B}
+.kk [hidden]{display:none!important}
+.kk h1,.kk h2,.kk h3,.kk .kk-n{font-family:var(--tit);font-weight:700;margin:0;text-wrap:balance}
+.kk p{margin:0}
+.kk button,.kk input,.kk select{font:inherit;color:inherit}
+.kk button{cursor:pointer}
+.kk :focus-visible{outline:2px solid var(--bis);outline-offset:2px}
+.kk-mut{color:var(--mut)} .kk-pic{font-size:14px}
+.kk-bis{--c:var(--bis)} .kk-des{--c:var(--des)} .kk-ris{--c:var(--ris)} .kk-con{--c:var(--con)} .kk-neg{--c:var(--color-bad)}
+.kk-bis2{--c:color-mix(in oklab,var(--bis) 62%,var(--bg))} .kk-des2{--c:color-mix(in oklab,var(--des) 62%,var(--bg))}
+
+.kk-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.kk-top h1{font-size:22px;font-weight:900;line-height:1.2}
+.kk-top>div{flex:1;min-width:0}
+.kk-occhio{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;white-space:nowrap}
+.kk-sw{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:12px;background:color-mix(in oklab,var(--ink) 22%,var(--bg));position:relative;flex:none;margin:0;cursor:pointer;transition:background .18s}
+.kk-sw::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .18s}
+.kk-sw:checked{background:var(--ris)} .kk-sw:checked::after{transform:translateX(16px)}
+
+.kk-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--tin);border-radius:14px;padding:4px;margin-bottom:28px}
+.kk-nav button{border:0;background:none;border-radius:10px;padding:10px 4px;font-family:var(--tit);font-weight:700;font-size:16px;color:var(--mut)}
+.kk-nav button[aria-selected="true"]{background:var(--pan);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.14)}
+.kk-seg{display:inline-flex;gap:2px;background:var(--tin);border-radius:12px;padding:3px;max-width:100%}
+.kk-seg button{white-space:nowrap;border:0;background:none;border-radius:9px;padding:8px 14px;font-size:15px;color:var(--mut)}
+.kk-seg button[aria-pressed="true"]{background:var(--pan);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgb(0 0 0/.14)}
+.kk.kk-scuro .kk-nav button[aria-selected="true"],.kk.kk-scuro .kk-seg button[aria-pressed="true"]{background:color-mix(in oklab,var(--ink) 20%,var(--bg))}
+.kk-btn{border:1px solid var(--lin);background:var(--pan);border-radius:12px;padding:10px 16px;font-weight:600;font-size:15px}
+.kk-btn:hover{border-color:var(--mut)}
+.kk-btn.kk-si{background:var(--bis);border-color:var(--bis);color:#fff}
+.kk.kk-scuro .kk-btn.kk-si{color:#101626}
+.kk-btn[disabled]{opacity:.45;cursor:default}
+.kk .kk-link{border:0;background:none;padding:6px 0;color:var(--bis);font-weight:600;font-size:15px;text-align:left}
+
+.kk .kk-link:hover{text-decoration:underline}
+.kk-sez{margin-top:44px} .kk-sez>h2{font-size:22px;font-weight:700;line-height:1.25;margin-bottom:4px}
+.kk-riq{position:relative}
+.kk-tip{position:absolute;z-index:5;pointer-events:none;background:var(--cds-surface-popover,var(--pan));border:1px solid var(--cds-border,var(--lin));box-shadow:var(--cds-shadow-popover,0 4px 16px rgb(0 0 0/.18));border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;white-space:pre-line;max-width:260px;width:max-content}
+
+/* Oggi */
+.kk-eroe{display:grid;grid-template-columns:minmax(260px,400px) minmax(0,1fr);gap:44px;align-items:start}
+.kk-monete{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(4px,1.1vw,8px);aspect-ratio:1}
+.kk-monete i{border-radius:50%;background:var(--c);cursor:pointer;transition:background .45s var(--cds-ease-out,ease),transform .2s,opacity .2s}
+.kk-monete.kk-foc i:not(.kk-on){opacity:.22}
+.kk-eroe h2{font-size:clamp(28px,4.4vw,42px);font-weight:700;line-height:1.18;margin:18px 0 20px}
+.kk-eroe h2 b{font-weight:900;color:var(--ris)}
+.kk-gr{display:block;width:100%;border:0;border-top:1px solid var(--lin);background:none;text-align:left;padding:12px 0;display:grid;grid-template-columns:14px minmax(0,1fr) auto 18px;gap:12px;align-items:center}
+.kk-gr s{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.kk-gr b{font-family:var(--tit);font-weight:700;font-size:18px;display:block}
+.kk-gr strong{font-family:var(--tit);font-weight:900;font-size:24px}
+.kk-gr em{font-style:normal;font-size:24px;line-height:1;color:var(--mut);transition:transform .2s}
+.kk-gr[aria-expanded="true"] em{transform:rotate(90deg)}
+.kk-det{padding:0 0 12px 26px;display:grid;gap:7px}
+.kk-det div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;font-size:15px}
+.kk-tre{display:grid;grid-template-columns:repeat(3,1fr);margin-top:36px;border:1px solid var(--lin);border-radius:18px;background:var(--pan)}
+.kk-tre>div{padding:18px 20px;min-width:0} .kk-tre>div+div{border-left:1px solid var(--lin)}
+.kk-tre .kk-n{display:block;font-weight:900;font-size:clamp(20px,3.4vw,32px);line-height:1.2}
+.kk-mosse{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0 8px}
+.kk-mossa{border:1px solid var(--lin);border-radius:18px;background:var(--pan);padding:18px 20px}
+.kk-mossa .kk-n{font-weight:900;font-size:28px;color:var(--ris);display:block;line-height:1.2} .kk-mossa b{display:block;margin-top:6px}
+
+/* Spese */
+.kk-barra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.kk-tot{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px} .kk-tot .kk-n{font-size:clamp(32px,5vw,46px);font-weight:900;line-height:1.1}
+.kk-bric{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:15px;min-height:32px}
+.kk .kk-bric button{border:0;background:none;padding:4px 0;color:var(--bis);font-weight:600} .kk-bric span{color:var(--mut);padding:0 3px} .kk-bric b{font-weight:600}
+.kk-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.kk-chip{border:1px solid var(--lin);background:var(--pan);border-radius:999px;padding:6px 13px;font-size:14px}
+.kk-chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.kk-due{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;margin-top:26px;align-items:start}
+.kk-riga{display:grid;width:100%;border:0;border-bottom:1px solid var(--lin);background:none;text-align:left;padding:12px 0;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:baseline}
+button.kk-riga:hover .kk-nome{text-decoration:underline;text-underline-offset:3px}
+.kk-riga .kk-nome{font-weight:600;overflow-wrap:anywhere} .kk-riga .kk-n{font-weight:700;font-size:18px;white-space:nowrap}
+.kk-riga .kk-pista{grid-column:1/-1;height:8px;border-radius:4px;background:var(--tin);overflow:hidden} .kk-riga .kk-pista i{display:block;height:100%;border-radius:4px;background:var(--c);min-width:3px}
+.kk-riga small{font-size:14px;color:var(--mut);font-weight:400} .kk .kk-riga select{text-align:left;max-width:300px} .kk-riga>:nth-child(2),.kk-riga>small:nth-child(5){justify-self:end;text-align:right} .kk-riga small.kk-su{color:var(--color-bad)} .kk-riga small.kk-giu{color:var(--ris)}
+.kk-su{color:var(--color-bad)} .kk-giu{color:var(--ris)}
+.kk-mv{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--lin);font-size:15px} .kk-mv span:nth-child(2){overflow-wrap:anywhere}
+.kk-campo{border:1px solid var(--lin);background:var(--bg);border-radius:12px;padding:10px 14px;min-width:0;font-size:16px;width:100%;box-sizing:border-box}
+
+/* Piano */
+.kk-fisso{position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 0 14px;border-bottom:1px solid var(--lin)}
+.kk-giro{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px} .kk-giro .kk-n{font-size:clamp(34px,6vw,54px);font-weight:900;line-height:1.1;color:var(--ris)}
+.kk-term{position:relative;height:18px;border-radius:9px;background:var(--tin);margin-top:12px} .kk-term i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:var(--ris);transition:width .25s} .kk-term i.kk-gia{background:color-mix(in oklab,var(--ris) 45%,var(--bg))}
+.kk-term u{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--ink)}
+.kk-tacche{position:relative;height:20px;font-size:14px;color:var(--mut);margin-top:5px} .kk-tacche span{position:absolute;white-space:nowrap}
+.kk-leva{display:grid;grid-template-columns:40px minmax(0,1.2fr) minmax(120px,1fr) 92px;gap:6px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--lin)}
+.kk-leva b{display:block;font-weight:600} .kk-leva small{font-size:14px;color:var(--mut);display:block}
+.kk-leva .kk-n{font-weight:900;font-size:20px;text-align:right;white-space:nowrap}
+.kk-leva input[type=range]{width:100%}
+.kk input[type=range]{accent-color:var(--bis);height:28px;margin:0;cursor:pointer}
+.kk-abb{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px} .kk-abb label{display:flex;align-items:center;gap:12px;border:1px solid var(--lin);border-radius:14px;background:var(--pan);padding:11px 14px;cursor:pointer} .kk-abb span{flex:1;min-width:0;font-weight:600}
+.kk-tile{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:26px} .kk-tile>div{border:1px solid var(--lin);border-radius:18px;background:var(--pan);padding:18px 20px} .kk-tile .kk-n{display:block;font-weight:900;font-size:30px;line-height:1.25}
+.kk details{border-top:1px solid var(--lin);margin-top:18px;padding-top:12px} .kk summary{cursor:pointer;font-weight:600;padding:6px 0}
+.kk-sel{border:1px solid var(--lin);background-color:var(--pan);border-radius:12px;padding:10px 14px;font-size:16px;max-width:100%}
+
+/* Mutuo */
+.kk-verd h2{font-size:clamp(28px,4.4vw,42px);font-weight:700;line-height:1.18} .kk-verd h2 b{font-weight:900;color:var(--ris)}
+.kk-cur{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin:26px 0 8px} .kk-cur label{display:block} .kk-cur input{width:100%} .kk-cur .kk-n{font-weight:900;font-size:26px;display:block}
+.kk-leg{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin:14px 0 4px} .kk-leg s{display:inline-block;width:18px;height:4px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:7px}
+
+.kk-avviso{border:1px solid var(--lin);border-left:4px solid var(--des);border-radius:12px;padding:12px 16px;background:var(--pan);margin-bottom:22px!important}
+
+/* File */
+.kk-gocce{display:block;border:2px dashed color-mix(in oklab,var(--ink) 30%,var(--bg));border-radius:22px;padding:38px 20px;text-align:center;cursor:pointer;background:var(--pan);transition:border-color .15s,background .15s}
+.kk-gocce:hover,.kk-gocce.kk-su2{border-color:var(--bis);background:color-mix(in oklab,var(--bis) 7%,var(--pan))}
+.kk-gocce b{font-family:var(--tit);font-weight:700;font-size:22px;display:block;margin-bottom:4px} .kk-gocce input{position:absolute;opacity:0;width:1px;height:1px}
+.kk-fmt{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px} .kk-fmt span{border:1px solid var(--lin);border-radius:8px;padding:3px 9px;font-size:14px;color:var(--mut)}
+.kk-file{border:1px solid var(--lin);border-radius:20px;background:var(--pan);padding:22px;margin-top:18px}
+.kk-file h3{font-size:19px;font-weight:700;overflow-wrap:anywhere}
+.kk-ante{border:1px solid var(--lin);border-radius:14px;overflow:hidden;margin-top:14px;background:var(--bg)} .kk-ante>div{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;padding:10px 14px;font-size:15px} .kk-ante>div+div{border-top:1px solid var(--lin)} .kk-ante span:nth-child(2){overflow-wrap:anywhere}
+.kk-ante mark{background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 7px;font-size:13px;white-space:nowrap}
+.kk-azioni{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.kk-file .kk-chip[aria-pressed="true"]{background:color-mix(in oklab,var(--ris) 16%,var(--pan));border-color:color-mix(in oklab,var(--ris) 45%,var(--pan));color:var(--ink)}
+.kk-opz{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px} .kk-opz label>span{display:block;font-size:14px;color:var(--mut);margin-bottom:5px}
+.kk .kk-err{color:var(--color-bad);font-weight:600} .kk .kk-ok{color:var(--ris);font-weight:600}
+.kk-cop{display:grid;gap:12px;margin-top:14px} .kk-cop>div{display:grid;grid-template-columns:150px minmax(0,1fr) 110px;gap:14px;align-items:center;font-size:15px} .kk-cop .kk-pista{position:relative;height:10px;border-radius:5px;background:var(--tin)} .kk-cop .kk-pista i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--bis)}
+.kk svg text{font-family:var(--font-anthropic-sans),sans-serif;font-size:13px;fill:var(--mut)}
+
+@media (max-width:760px){
+  .kk-top h1{font-size:19px} .kk-nav{margin-bottom:22px;gap:2px} .kk-nav button{font-size:14px;padding:10px 0}
+  .kk-eroe{grid-template-columns:1fr;gap:22px} .kk-monete{max-width:330px;width:100%;margin:0 auto}
+  .kk-eroe>div:last-child{display:contents} .kk-eroe .kk-seg{order:1} .kk-eroe h2{order:2;margin:0} .kk-eroe>div:first-child{order:3} .kk-eroe [data-draw=gruppi]{order:4}
+  .kk-mosse,.kk-due,.kk-cur{grid-template-columns:1fr} .kk-mosse{gap:10px} .kk-due{gap:30px} .kk-cur{gap:16px}
+  .kk-tre>div{padding:14px 11px} .kk-tre .kk-pic{font-size:13px}
+  .kk-seg{display:flex} .kk-seg button{flex:1;padding:9px 6px;font-size:14px}
+  .kk-leva{grid-template-columns:40px minmax(0,1fr) auto} .kk-leva .kk-lr{grid-column:2/-1;grid-row:2}
+  .kk-tile{grid-template-columns:1fr} .kk-file{padding:16px} .kk-gocce{padding:28px 14px}
+  .kk-ante>div{grid-template-columns:minmax(0,1fr) auto} .kk-ante>div>span:nth-child(2){grid-column:1/-1;grid-row:2}
+  .kk-riga:has(select){grid-template-columns:minmax(0,1fr)} .kk .kk-riga select{justify-self:stretch;width:100%;max-width:100%;box-sizing:border-box}
+  .kk-barra .kk-seg{width:100%}
+  .kk-cop>div{grid-template-columns:minmax(0,1fr) auto} .kk-cop .kk-pista{grid-column:1/-1;grid-row:2}
+}
+@media (prefers-reduced-motion:reduce){.kk *{transition:none!important}}
+@media print{.kk-nav,.kk-seg,.kk-occhio{display:none}.kk>section[hidden]{display:block!important;break-before:page}.kk-fisso{position:static}}
 </style>
 
-<div class="kk" data-read lang="it">
-  <header id="intro">
-    <h1>Kakebo di famiglia</h1>
-    <nav class="kk-nav" aria-label="Sezioni della pagina"><a href="#simulatore">Simulatore</a><a href="#regola">50/30/20</a><a href="#budget">Budget</a><a href="#categorie">Categorie</a><a href="#quando">Quando e perché</a><a href="#andamento">Andamento</a><a href="#movimenti">Movimenti</a><a href="#metodo">Metodo</a></nav>
-    <label class="kk-hide"><input type="checkbox" id="kk-nascondi"> Nascondi gli importi (restano le percentuali)</label>
-    <p class="kk-sub"><!-- PERSONALIZZA: fonti e periodo -->Conti e carte della famiglia · periodo analizzato (<span data-draw="mesi" data-source="kpi" data-field="mesi" data-row="0" class="dash-skeleton">—</span> mesi)</p>
-    <p class="kk-lead" style="margin-top:var(--cds-gap-sm)">In questo periodo sono entrati <b data-draw="k_entrate" data-source="kpi" data-field="entrate" data-row="0" class="dash-skeleton">—</b> e sono usciti <b data-draw="k_uscite" data-source="kpi" data-field="uscite" data-row="0" class="dash-skeleton">—</b>: vi è rimasto il <b data-draw="k_risp" data-source="kpi" data-field="risparmio_pct" data-row="0" class="dash-skeleton">—</b> di quanto è entrato, PAC compreso: <b data-draw="k_pac" data-source="kpi" data-field="pac" data-row="0" class="dash-skeleton">—</b> li avete versati nel PAC. I bisogni pesano il <b data-draw="k_bis" data-source="regola" data-field="quota" data-where="voce=Bisogni" class="dash-skeleton">—</b> delle entrate. <!-- PERSONALIZZA: una frase su cosa dicono i numeri, scritta guardando i dati --></p>
+<div class="kk" id="kk">
+  <header class="kk-top">
+    <div><h1>Kakebo di famiglia</h1><p class="kk-mut kk-pic" data-draw="periodo" data-source="kpi">—</p></div>
+    <label class="kk-occhio" for="kk-nascondi"><span>Nascondi importi</span><input class="kk-sw" type="checkbox" id="kk-nascondi"></label>
   </header>
+  <nav class="kk-nav" role="tablist" aria-label="Sezioni">
+    <button role="tab" type="button" data-vai="oggi" aria-selected="true">Oggi</button>
+    <button role="tab" type="button" data-vai="spese" aria-selected="false">Spese</button>
+    <button role="tab" type="button" data-vai="piano" aria-selected="false">Piano</button>
+    <button role="tab" type="button" data-vai="mutuo" aria-selected="false">Mutuo</button>
+    <button role="tab" type="button" data-vai="file" aria-selected="false">File</button>
+  </nav>
 
-  <section id="numeri" class="kk-grid">
-    <div class="kk-card"><span class="kk-lab">Entrate totali</span><span class="kk-big" data-draw="c_entrate" data-source="kpi" data-field="entrate" data-row="0">—</span><span class="kk-note"><span data-draw="c_entmese" data-source="kpi" data-field="entrate_mese" data-row="0">—</span> al mese</span></div>
-    <div class="kk-card"><span class="kk-lab">Uscite totali</span><span class="kk-big" data-draw="c_uscite" data-source="kpi" data-field="uscite" data-row="0">—</span><span class="kk-note"><span data-draw="c_uscmese" data-source="kpi" data-field="uscite_mese" data-row="0">—</span> al mese</span></div>
-    <div class="kk-card"><span class="kk-lab">Risparmiato</span><span class="kk-big" data-draw="c_avanzo" data-source="kpi" data-field="avanzo" data-row="0">—</span><span class="kk-note">entrate meno uscite, di cui <span data-draw="c_pac" data-source="kpi" data-field="pac" data-row="0">—</span> nel PAC</span></div>
-    <div class="kk-card"><span class="kk-lab">Saldo finale del conto</span><span class="kk-big" data-draw="c_sf" data-source="saldi" data-field="saldo" data-where="voce=Saldo finale">—</span><span class="kk-note">variazione <span data-draw="c_var" data-source="kpi" data-field="variazione" data-row="0">—</span></span></div>
-  </section>
-
-  <section id="simulatore" class="kk-sim">
-    <h2>Simulatore: provate le vostre ipotesi</h2>
-    <p class="kk-lead kk-gap">Cambiate quello che volete: entrate, obiettivo, mutuo, abbonamenti o una singola voce di spesa. Il risultato a destra si aggiorna da solo e lo scenario si salva mentre scrivete, visibile solo a voi. Un campo vuoto vuol dire «come oggi».</p>
-
-    <div class="kk-simbar">
-      <label class="kk-field kk-grow"><span class="kk-lab">Scenario</span>
-        <select class="dash-select" id="sim-scelta" data-draw="sim_scelta" data-source="simscenari" aria-label="Scenario"></select></label>
-      <label class="kk-field kk-grow"><span class="kk-lab">Nome dello scenario</span>
-        <input class="kk-in" id="sim-nome" type="text" maxlength="60" placeholder="Per esempio: surroga e meno ristoranti"></label>
-      <div class="kk-btns">
-        <button type="button" class="kk-btn" id="sim-nuovo">Nuovo</button>
-        <button type="button" class="kk-btn" id="sim-duplica">Duplica</button>
-        <button type="button" class="kk-btn" id="sim-elimina">Elimina</button>
-        <button type="button" class="kk-btn kk-btn-bad" id="sim-elimina-ok" hidden>Sì, elimina questo scenario</button>
-      </div>
-      <span class="kk-note kk-ok" id="sim-salvato" hidden>Salvato</span>
-      <span class="kk-note kk-bad" id="sim-nonsalvato" hidden>Non salvato: riprovate tra poco.</span>
-    </div>
-
-    <div class="kk-simgrid">
-      <div class="kk-simin">
-        <details class="kk-panel" open>
-          <summary>Entrate, periodo e obiettivo</summary>
-          <div class="kk-fields">
-            <label class="kk-field"><span class="kk-lab">Periodo su cui calcolare le medie</span>
-              <select class="dash-select" data-k="periodo" aria-label="Periodo">
-                <option value="tutto">Tutto il periodo</option>
-                <option value="u12">Ultimi 12 mesi</option>
-                <option value="u6">Ultimi 6 mesi</option>
-                <option value="u3">Ultimi 3 mesi</option>
-              </select></label>
-            <label class="kk-field"><span class="kk-lab">Entrate al mese (€)</span>
-              <input class="kk-in" data-k="entrate" type="number" step="10" min="0" placeholder="media">
-              <span class="kk-note">Media del periodo: <span data-draw="sim_eb" data-source="simtot" data-field="entrate_base" data-row="0">—</span></span></label>
-            <label class="kk-field"><span class="kk-lab">Obiettivo bisogni / desideri / risparmio</span>
-              <select class="dash-select" id="sim-preset" aria-label="Obiettivo già pronto">
-                <option value="">Personalizzato</option>
-                <option value="50/30/20">50/30/20</option>
-                <option value="55/30/15">55/30/15</option>
-                <option value="60/25/15">60/25/15</option>
-                <option value="60/30/10">60/30/10</option>
-                <option value="70/20/10">70/20/10</option>
-              </select>
-              <span class="kk-trio">
-                <input class="kk-in" data-k="ob_b" type="number" step="1" min="0" max="100" aria-label="Bisogni %">
-                <input class="kk-in" data-k="ob_d" type="number" step="1" min="0" max="100" aria-label="Desideri %">
-                <input class="kk-in" data-k="ob_r" type="number" step="1" min="0" max="100" aria-label="Risparmio %">
-              </span></label>
-          </div>
-        </details>
-
-        <details class="kk-panel" open>
-          <summary>Mutuo</summary>
-          <div class="kk-fields">
-            <label class="kk-field"><span class="kk-lab">Debito residuo (€)</span><input class="kk-in" data-k="m_debito" type="number" step="1000" min="0"></label>
-            <label class="kk-field"><span class="kk-lab">Tasso (%)</span><input class="kk-in" data-k="m_tasso" type="number" step="0.05" min="0"></label>
-            <label class="kk-field"><span class="kk-lab">Durata da oggi (anni)</span><input class="kk-in" data-k="m_anni" type="number" step="1" min="1" max="40" placeholder="stessa scadenza"></label>
-          </div>
-          <div class="kk-chips">
-            <button type="button" class="kk-chip" data-mutuo="-0.5">Tasso −0,5</button>
-            <button type="button" class="kk-chip" data-mutuo="+0.5">Tasso +0,5</button>
-            <button type="button" class="kk-chip" data-mutuo="30">Allunga a 30 anni</button>
-            <button type="button" class="kk-chip" data-mutuo="reset">Come oggi</button>
-          </div>
-          <p class="kk-note">Rata dello scenario: <b data-draw="sim_rata" data-source="simtot" data-field="rata" data-row="0">—</b>, oggi <span data-draw="sim_rata0" data-source="simtot" data-field="rata_base" data-row="0">—</span>. Il confronto completo è più in basso.</p>
-        </details>
-
-        <details class="kk-panel" open>
-          <summary>Abbonamenti</summary>
-          <div class="kk-tw" style="max-height:none"><table data-source="simabb" data-row-key="nome">
-            <thead><tr><th data-field="attivo">Attivo</th><th data-field="nome">Abbonamento</th><th class="kk-r" data-field="prezzo">Prezzo</th><th class="kk-r" data-field="scenario">Al mese</th><th></th></tr></thead>
-            <tbody data-draw="sim_abb"></tbody>
-          </table></div>
-          <div class="kk-addrow">
-            <input class="kk-in" id="sim-abb-nome" type="text" maxlength="40" placeholder="Nuovo abbonamento" aria-label="Nome del nuovo abbonamento">
-            <input class="kk-in" id="sim-abb-prezzo" type="number" step="0.01" min="0" placeholder="€ al mese" aria-label="Prezzo al mese">
-            <button type="button" class="kk-btn" id="sim-abb-add">Aggiungi</button>
-          </div>
-        </details>
-
-        <details class="kk-panel" open>
-          <summary>Voci di spesa</summary>
-          <p class="kk-note">Scrivete quanto pensate di spendere al mese. «Oggi» è il punto di partenza: la media del periodo, oppure il valore già noto per le voci che sono cambiate (assicurazione, prestiti, condominio).</p>
-          <div class="kk-chips">
-            <button type="button" class="kk-chip" data-preset="budget">Tutto al budget</button>
-            <button type="button" class="kk-chip" data-preset="budget-Bisogni">Solo i bisogni al budget</button>
-            <button type="button" class="kk-chip" data-preset="budget-Desideri">Solo i desideri al budget</button>
-            <button type="button" class="kk-chip" data-preset="meno10-Desideri">Desideri −10%</button>
-            <button type="button" class="kk-chip" data-preset="reset">Azzera le voci</button>
-          </div>
-          <div class="kk-tw" style="max-height:none"><table class="kk-vt" data-source="simvoci" data-row-key="voce">
-            <thead><tr><th data-field="voce">Voce</th><th class="kk-r" data-field="base">Oggi</th><th class="kk-r" data-field="budget">Budget</th><th data-field="scenario">Scenario</th><th class="kk-r" data-field="risparmio_mese">Risparmio</th><th></th></tr></thead>
-            <tbody data-draw="sim_voci"></tbody>
-          </table></div>
-        </details>
-
-        <details class="kk-panel">
-          <summary>PAC, fondo di emergenza e liquidità</summary>
-          <div class="kk-fields">
-            <label class="kk-field"><span class="kk-lab">Versamento nel PAC al mese (€)</span><input class="kk-in" data-k="pac" type="number" step="10" min="0"></label>
-            <label class="kk-field"><span class="kk-lab">Rendimento annuo ipotizzato del PAC (%)</span><input class="kk-in" data-k="rend" type="number" step="0.5"></label>
-            <label class="kk-field"><span class="kk-lab">Fondo di emergenza (mesi di bisogni)</span><input class="kk-in" data-k="fondo" type="number" step="1" min="0" max="24"></label>
-            <label class="kk-field"><span class="kk-lab">Soldi liquidi da cui partite (€)</span><input class="kk-in" data-k="liquidita" type="number" step="100"></label>
-          </div>
-          <p class="kk-note">Di solito si consigliano da 3 a 6 mesi di spese essenziali: verso 6 con mutuo e figli, verso 3 con due stipendi stabili. Il PAC non conta come fondo di emergenza, perché il suo valore può scendere proprio quando servono i soldi.</p>
-        </details>
-      </div>
-
-      <aside class="kk-simres" aria-label="Risultato dello scenario">
-        <div class="kk-card">
-          <span class="kk-lab">Risparmio al mese, PAC compreso</span>
-          <span class="kk-big" data-draw="sr_r" data-source="simtot" data-field="risparmio" data-row="0">—</span>
-          <span class="kk-note"><span data-draw="sr_ra" data-source="simtot" data-field="risparmio_anno" data-row="0">—</span> all'anno · <span data-draw="sr_rq" data-source="simtot" data-field="risparmio_quota" data-row="0">—</span> delle entrate</span>
-          <span class="kk-note">Rispetto a oggi: <b data-draw="sr_d" data-source="simtot" data-field="delta" data-row="0">—</b> al mese (<span data-draw="sr_da" data-source="simtot" data-field="delta_anno" data-row="0">—</span> all'anno), <span data-draw="sr_dp" data-source="simtot" data-field="delta_punti" data-row="0">—</span> punti</span>
+  <!--LOCALE:inizio-->
+  <section id="oggi" data-pagina>
+    <p class="kk-avviso" id="oggi-entrate" hidden>Mancano le entrate: aggiungete anche il conto dove arriva lo stipendio.</p>
+    <div class="kk-eroe">
+      <div class="kk-riq" data-draw="monete" data-source="cento"></div>
+      <div>
+        <div class="kk-seg" role="group" aria-label="Cosa mostrare">
+          <button type="button" data-stato="finora" aria-pressed="true">Finora</button>
+          <button type="button" data-stato="piano" aria-pressed="false">Con il piano</button>
+          <button type="button" data-stato="obiettivo" aria-pressed="false">Obiettivo</button>
         </div>
-        <div class="kk-card">
-          <span class="kk-lab">Obiettivo</span>
-          <div class="kk-splitlab"><span class="kk-lab">Scenario</span><div class="kk-split" data-draw="sim_split" data-source="simtot"></div></div>
-          <div class="kk-splitlab"><span class="kk-lab">Obiettivo</span><div class="kk-split" data-draw="sim_split_ob" data-source="simtot"></div></div>
-          <span data-draw="sr_sw"></span>
-          <p id="sr-manca">Per il <span data-draw="sr_obr" data-source="simtot" data-field="ob_r" data-row="0">—</span> di risparmio (<span data-draw="sr_ob" data-source="simtot" data-field="obiettivo" data-row="0">—</span> al mese) mancano <b data-draw="sr_dist" data-source="simtot" data-field="distanza" data-row="0">—</b> al mese (<span data-draw="sr_dista" data-source="simtot" data-field="distanza_anno" data-row="0">—</span> all'anno), cioè <span data-draw="sr_distp" data-source="simtot" data-field="distanza_punti" data-row="0">—</span> punti. Lo scenario percorre <b data-draw="sr_cop" data-source="simtot" data-field="coperto" data-row="0">—</b> della distanza di oggi.</p>
-          <p id="sr-raggiunto" hidden>Obiettivo di risparmio raggiunto: avanzano <b data-draw="sr_extra" data-source="simtot" data-field="risparmio" data-row="0">—</b> al mese.</p>
-        </div>
-        <div class="kk-card">
-          <span class="kk-lab">Il Kakebo del mese</span>
-          <ol class="kk-kk">
-            <li>Quanto entra: <b data-draw="kk_e" data-source="simtot" data-field="kk_entrate" data-row="0">—</b></li>
-            <li>Quanto mettete da parte per primo: <b data-draw="kk_r" data-source="simtot" data-field="kk_risparmio" data-row="0">—</b></li>
-            <li>Spese fisse, rate e accantonamenti: <b data-draw="kk_f" data-source="simtot" data-field="kk_fisse" data-row="0">—</b>, di cui <span data-draw="kk_a" data-source="simtot" data-field="kk_accantonare" data-row="0">—</span> da mettere da parte per le spese che non arrivano ogni mese</li>
-            <li>Resta per spesa, svago e contanti: <b data-draw="kk_d" data-source="simtot" data-field="kk_disponibile" data-row="0">—</b>, cioè <b data-draw="kk_s" data-source="simtot" data-field="kk_settimana" data-row="0">—</b> a settimana</li>
-          </ol>
-          <span data-draw="kk_sw"></span>
-          <p class="kk-note" id="kk-ok">Lo scenario ne prevede <span data-draw="kk_v" data-source="simtot" data-field="kk_variabili" data-row="0">—</span>: avanzano <b class="kk-ok" data-draw="kk_m" data-source="simtot" data-field="kk_margine" data-row="0">—</b>.</p>
-          <p class="kk-note" id="kk-no" hidden>Lo scenario ne prevede <span data-draw="kk_v2" data-source="simtot" data-field="kk_variabili" data-row="0">—</span>: sforate di <b class="kk-bad" data-draw="kk_m2" data-source="simtot" data-field="kk_margine" data-row="0">—</b>.</p>
-        </div>
-        <div class="kk-card">
-          <span class="kk-lab">Sicurezza</span>
-          <span data-draw="sf_sw"></span>
-          <p>Fondo di emergenza (<span data-draw="sf_m" data-source="simtot" data-field="fondo_mesi" data-row="0">—</span> mesi di bisogni): <b data-draw="sf_t" data-source="simtot" data-field="fondo" data-row="0">—</b>. Partite da <span data-draw="sf_l" data-source="simtot" data-field="liquidita" data-row="0">—</span>.</p>
-          <p id="sf-mesi">Ci arrivate in <b data-draw="sf_n" data-source="simtot" data-field="mesi_fondo" data-row="0">—</b> mesi, mettendo da parte sul conto <span data-draw="sf_c" data-source="simtot" data-field="sul_conto" data-row="0">—</span> al mese oltre al PAC.</p>
-          <p id="sf-ok" hidden>Il fondo è già coperto.</p>
-          <p id="sf-mai" hidden>Con questo scenario non ci arrivate: oltre al PAC, sul conto restano <b class="kk-bad" data-draw="sf_c2" data-source="simtot" data-field="sul_conto" data-row="0">—</b> al mese.</p>
-          <p>Rate di mutuo e prestiti: <b data-draw="sf_rq" data-source="simtot" data-field="rate_quota" data-row="0">—</b> delle entrate, contro una soglia di sostenibilità del <span data-draw="sf_rs" data-source="simtot" data-field="soglia_rate" data-row="0">—</span>.</p>
-        </div>
-      </aside>
-    </div>
-
-    <div class="kk-two" style="margin-top:var(--cds-gap-xl)">
-      <div id="sim-leve">
-        <h3>Cosa sposta il risparmio</h3>
-        <p class="kk-sub kk-gap">Ogni modifica rispetto a oggi: euro al mese e all'anno, punti sulle entrate e quota della distanza dall'obiettivo che percorre.</p>
-        <div class="kk-cat" data-draw="sim_contrib" data-source="simvoci simtot"></div>
-      </div>
-      <div id="sim-proiezione">
-        <h3>I prossimi 5 anni</h3>
-        <p class="kk-sub kk-gap">Soldi accumulati se lo scenario si ripete ogni mese, contro com'è oggi. Il PAC cresce con il rendimento ipotizzato.</p>
-        <div class="kk-legend">
-          <span><i data-draw="plg0"></i>Conto più PAC, scenario</span>
-          <span><i data-draw="plg1"></i>Solo conto, scenario</span>
-          <span><i data-draw="plg2"></i>Conto più PAC, com'è oggi</span>
-          <span><i data-draw="plg3"></i>Fondo di emergenza</span>
-        </div>
-        <div class="kk-chart" data-draw="sim_proj" data-source="simproj"></div>
+        <h2 data-frase="finora">Di ogni 100 € che entrano ne mettete via <b data-draw="cento_finora" data-source="cento">—</b></h2>
+        <h2 data-frase="piano" hidden>Con il piano ne mettereste via <b data-draw="cento_piano" data-source="cento">—</b></h2>
+        <h2 data-frase="obiettivo" hidden>L’obiettivo è metterne via <b data-draw="cento_obiettivo" data-source="cento">—</b></h2>
+        <div data-draw="gruppi" data-source="cento fette"></div>
       </div>
     </div>
 
-    <h3 style="margin-top:var(--cds-gap-xl)">Il mutuo a confronto</h3>
-    <div class="kk-tw" style="max-height:none"><table data-source="simmutuo" data-row-key="variante">
-      <thead><tr><th data-field="variante">Variante</th><th class="kk-r" data-field="tasso">Tasso</th><th class="kk-r" data-field="anni">Anni</th><th class="kk-r" data-field="rata">Rata</th><th class="kk-r" data-field="differenza">Rispetto a oggi</th><th class="kk-r" data-field="quota_entrate">Sulle entrate</th><th class="kk-r" data-field="interessi_mese">Interessi del primo mese</th><th class="kk-r" data-field="interessi_totali">Interessi fino alla fine</th></tr></thead>
-      <tbody data-draw="sim_mutuo"></tbody>
-    </table></div>
-
-    <h3 style="margin-top:var(--cds-gap-xl)">Scenari a confronto</h3>
-    <p class="kk-sub kk-gap">Toccate una riga per aprire lo scenario.</p>
-    <div class="kk-tw" style="max-height:none"><table data-source="simcmp" data-row-key="id">
-      <thead><tr><th data-field="nome">Scenario</th><th class="kk-r" data-field="risparmio">Risparmio al mese</th><th class="kk-r" data-field="risparmio_anno">All'anno</th><th class="kk-r" data-field="risparmio_quota">Sulle entrate</th><th class="kk-r" data-field="bisogni_quota">Bisogni</th><th class="kk-r" data-field="desideri_quota">Desideri</th><th class="kk-r" data-field="distanza">Distanza dall'obiettivo</th><th class="kk-r" data-field="rata">Rata del mutuo</th></tr></thead>
-      <tbody data-draw="sim_cmp"></tbody>
-    </table></div>
-  </section>
-
-  <section id="regola">
-    <h2>La regola 50/30/20: dove siete e cosa fare</h2>
-    <p class="kk-sub kk-gap">50% delle entrate per i bisogni (casa, cibo, salute, trasporti, tasse), 30% per i desideri (svago, shopping, regali, cultura), 20% da mettere da parte. Ho diviso i prelievi di contante tra bisogni e desideri nella stessa proporzione delle altre spese.</p>
-    <div class="kk-splitlab"><span class="kk-lab">Voi oggi</span><div class="kk-split" data-draw="split_now" data-source="regola"></div></div>
-    <div class="kk-splitlab"><span class="kk-lab">Obiettivo</span><div class="kk-split" data-draw="split_target" data-source="regola"></div></div>
-    <div class="kk-tw" style="margin-top:var(--cds-gap-md);max-height:none"><table data-source="regola" data-row-key="voce">
-      <thead><tr><th data-field="voce">Voce</th><th class="kk-r" data-field="mese">Oggi al mese</th><th class="kk-r" data-field="quota">Quota</th><th class="kk-r" data-field="obiettivo_mese">Obiettivo al mese</th><th class="kk-r" data-field="scarto">Scarto</th></tr></thead>
-      <tbody data-draw="regtab"></tbody>
-    </table></div>
-
-    <h3 style="margin-top:var(--cds-gap-xl)">Il piano: dove tagliare</h3>
-    <p class="kk-lead kk-gap"><!-- PERSONALIZZA -->Il piano agisce su bisogni e desideri. Le leve sui bisogni sono strutturali (mutuo, bollette, assicurazioni, telefono, spesa) e valgono <b data-draw="p_tb" data-source="pianotot" data-field="taglio_bisogni" data-row="0">—</b> al mese (il <span data-draw="p_tbq" data-source="pianotot" data-field="quota_tagli_bisogni" data-row="0">—</span> dei risparmi del piano), ma richiedono qualche settimana di telefonate e preventivi. Sui desideri le leve sono immediate e valgono <b data-draw="p_td" data-source="pianotot" data-field="taglio_desideri" data-row="0">—</b> al mese. Con entrambe, i bisogni scendono al <b data-draw="p_bn" data-source="pianotot" data-field="bisogni_nuovi" data-row="0">—</b> e i desideri al <b data-draw="p_dn" data-source="pianotot" data-field="desideri_nuovi" data-row="0">—</b> delle entrate.</p>
-    <p class="kk-sub kk-gap">Per ogni voce: quanto spendete oggi al mese (per il mutuo, i soli interessi), un obiettivo e quanto liberate. Gli obiettivi sono una proposta: cambiateli come volete.</p>
-    <div class="kk-tw" style="max-height:none"><table data-source="piano" data-row-key="leva">
-      <thead><tr><th data-field="gruppo">Gruppo</th><th data-field="leva">Leva</th><th class="kk-r" data-field="oggi">Oggi al mese</th><th class="kk-r" data-field="obiettivo">Obiettivo</th><th class="kk-r" data-field="risparmio">Liberate</th><th data-field="come">Come</th></tr></thead>
-      <tbody data-draw="pianotab"></tbody>
-    </table></div>
-    <p class="kk-lead" style="margin-top:var(--cds-gap-md)">Con tutte le leve mettereste da parte, PAC compreso, circa <b data-draw="p_nuovo" data-source="pianotot" data-field="risparmio_nuovo" data-row="0">—</b> al mese, il <b data-draw="p_quota" data-source="pianotot" data-field="quota_nuova" data-row="0">—</b> delle entrate: l'obiettivo del 20% vale <span data-draw="p_target" data-source="pianotot" data-field="target" data-row="0">—</span> al mese. Ogni mese pagate in media <b data-draw="p_int" data-source="pianotot" data-field="interessi_mese" data-row="0">—</b> di interessi. Tenete conto anche dei <span data-draw="p_cap" data-source="pianotot" data-field="capitale_mese" data-row="0">—</span> al mese di quota capitale: non sono risparmio liquido, ma sono patrimonio che resta vostro.</p>
-  </section>
-
-  <section id="budget">
-    <h2>Il budget di ogni mese</h2>
-    <p class="kk-lead kk-gap"><!-- PERSONALIZZA -->Quanto spendere al mese per ogni voce, a regime. Con questi tetti mettete da parte <b data-draw="bt_risp" data-source="budgettot" data-field="risparmio" data-row="0">—</b> al mese, PAC compreso: il <b data-draw="bt_rq" data-source="budgettot" data-field="risparmio_quota" data-row="0">—</b> delle entrate. I bisogni scendono al <b data-draw="bt_bq" data-source="budgettot" data-field="bisogni_quota" data-row="0">—</b> e i desideri al <b data-draw="bt_dq" data-source="budgettot" data-field="desideri_quota" data-row="0">—</b>. Con la prossima rata del mutuo calcolata dal profilo, circa <span data-draw="bt_rata" data-source="budgettot" data-field="rata_oggi" data-row="0">—</span> il risparmio diventa <span data-draw="bt_r2" data-source="budgettot" data-field="risparmio_rata_oggi" data-row="0">—</span> al mese.</p>
-    <div class="kk-tw" style="max-height:none"><table data-source="budget" data-row-key="voce">
-      <thead><tr><th data-field="gruppo">Gruppo</th><th data-field="voce">Voce</th><th class="kk-r" data-field="oggi">Oggi al mese</th><th class="kk-r" data-field="budget">Budget al mese</th><th class="kk-r" data-field="differenza">Differenza</th><th data-field="azione">Cosa fare</th></tr></thead>
-      <tbody data-draw="budgettab"></tbody>
-    </table></div>
-    <p class="kk-note" style="margin-top:var(--cds-gap-sm)">«Oggi» è la media dei mesi analizzati. Il contante va considerato una busta settimanale per le piccole spese.</p>
-  </section>
-
-  <section id="categorie">
-    <h2>Le 4 categorie Kakebo</h2>
-    <p class="kk-sub kk-gap">Totale del periodo, media mensile e quota sulle uscite. «Non dettagliate» sono solo i prelievi di contante.</p>
-    <div class="kk-cat" data-draw="cat" data-source="categorie"></div>
-  </section>
-
-  <section id="sopravvivenza">
-    <h2>Cosa c'è dentro Sopravvivenza</h2>
-    <p class="kk-sub kk-gap">Tutto ciò che serve per vivere: casa, cibo, salute, auto, tasse, figli.</p>
-    <div class="kk-cat" data-draw="sopr" data-source="sottocat"></div>
-  </section>
-
-  <section id="piaceri" class="kk-two">
-    <div>
-      <h2>Piaceri e svago, per tipo</h2>
-      <p class="kk-sub kk-gap">Le sottocategorie dei piaceri, dalla più grande.</p>
-      <div class="kk-cat" data-draw="piac" data-source="sottocat"></div>
+    <div class="kk-tre">
+      <div><span class="kk-mut kk-pic">Entrano al mese</span><span class="kk-n" data-draw="k_entrate" data-source="kpi" data-field="entrate" data-row="0">—</span></div>
+      <div><span class="kk-mut kk-pic">Escono al mese</span><span class="kk-n" data-draw="k_uscite" data-source="kpi" data-field="uscite" data-row="0">—</span></div>
+      <div><span class="kk-mut kk-pic">Restano al mese</span><span class="kk-n" data-draw="k_risparmio" data-source="kpi" data-field="risparmio" data-row="0">—</span></div>
     </div>
-    <div>
-      <h2>Dove spendete di più per lo svago</h2>
-      <p class="kk-sub kk-gap">I 15 esercenti con la spesa più alta in Piaceri e svago (stime escluse).</p>
-      <div class="kk-tw" style="max-height:none"><table data-source="esercenti" data-row-key="esercente">
-        <thead><tr><th data-field="esercente">Esercente</th><th data-field="tipo">Tipo</th><th class="kk-r" data-field="n">Volte</th><th class="kk-r" data-field="totale">Totale</th></tr></thead>
-        <tbody data-draw="esertab"></tbody>
-      </table></div>
+    <p class="kk-mut" id="nota-pac" style="margin-top:12px" hidden>Nel PAC ne versate <span data-draw="k_pac" data-source="kpi" data-field="pac" data-row="0">—</span>: più di quanto vi resta, quindi il conto scende.</p>
+
+    <div class="kk-sez">
+      <h2>Mesi finiti in rosso: <span data-draw="mesi_rossi" data-source="mesi">—</span> su <span data-draw="mesi_tot" data-source="kpi" data-field="mesi" data-row="0">—</span></h2>
+      <p class="kk-mut">Quello che resta ogni mese, tra entrate e uscite. Toccate un mese per aprirlo.</p>
+      <div class="kk-riq" id="grafico-mesi" data-draw="mesi_graf" data-source="mesi" style="min-height:220px;margin-top:10px"></div>
+    </div>
+
+    <div class="kk-sez">
+      <h2>Le tre mosse che contano di più</h2>
+      <div class="kk-mosse" data-draw="tre_mosse" data-source="voci_piano"></div>
+      <button type="button" class="kk-link" data-vai="piano">Apri il piano →</button>
     </div>
   </section>
 
-  <section id="bambini">
-    <h2>Sottocategoria Bambini</h2>
-    <p class="kk-sub kk-gap">Spese riconoscibili per i figli: <b data-draw="b_tot" data-source="kpi" data-field="bambini_spesa" data-row="0">—</b>, a fronte di <b data-draw="b_ass" data-source="kpi" data-field="bambini_entrate" data-row="0">—</b> di entrate legate ai figli (per esempio l'assegno unico). Pannolini e cibo finiscono nella spesa al supermercato e non si possono separare.</p>
-    <div class="kk-cat" data-draw="kids" data-source="bambini"></div>
-  </section>
-
-  <section id="quando">
-    <h2>Quando e perché spendete di più</h2>
-    <p class="kk-sub kk-gap">I momenti dell'anno che spostano il bilancio. «In più» è la differenza rispetto alla spesa media per le stesse voci in un periodo della stessa durata.</p>
-    <div class="kk-alerts" data-draw="eventi" data-source="eventicalc"></div>
-  </section>
-
-  <section id="andamento">
-    <h2>Andamento nell'anno</h2>
-    <div class="kk-legend">
-      <span><i data-draw="lg0"></i>Sopravvivenza</span>
-      <span><i data-draw="lg1"></i>Cultura e tempo libero</span>
-      <span><i data-draw="lg2"></i>Extra e imprevisti</span>
-      <span><i data-draw="lg3"></i>Piaceri e svago</span>
-      <span><i data-draw="lg4"></i>Non dettagliate</span>
-      <span><i style="background:var(--color-fg);height:3px"></i>Entrate</span>
+  <section id="spese" data-pagina hidden>
+    <div class="kk-barra">
+      <div class="kk-seg" role="group" aria-label="Periodo">
+        <button type="button" data-periodo="tutto" aria-pressed="true">Tutto</button>
+        <button type="button" data-periodo="12" aria-pressed="false">12 mesi</button>
+        <button type="button" data-periodo="6" aria-pressed="false">6 mesi</button>
+        <button type="button" data-periodo="3" aria-pressed="false">3 mesi</button>
+      </div>
+      <label class="kk-occhio" for="kk-bimbi"><input class="kk-sw" type="checkbox" id="kk-bimbi"><span>Solo bambini</span></label>
     </div>
-    <div class="kk-chart" data-draw="month" data-source="mensile"></div>
-    <p class="kk-note">Un ultimo mese con meno di 15 giorni di dati è escluso.</p>
-    <h3 style="margin-top:var(--cds-gap-lg)">Mese per mese, per categoria</h3>
-    <p class="kk-sub kk-gap">Più è scuro il colore, più quel mese è sopra la media della categoria.</p>
-    <div class="kk-tw" style="max-height:none"><table class="kk-heat">
-      <thead data-draw="heathead"></thead>
-      <tbody data-draw="heatbody"></tbody>
-    </table></div>
+    <div class="kk-bric" data-draw="sp_via"></div>
+    <div class="kk-tot" data-draw="sp_tot" data-source="tutti"></div>
+    <div class="kk-riq" id="grafico-spese" data-draw="sp_mesi" data-source="tutti" style="min-height:190px;margin-top:12px"></div>
+    <div class="kk-chips" data-draw="sp_periodi" data-source="periodi"></div>
+    <p class="kk-mut" data-draw="sp_perche" data-source="periodi"></p>
+    <div class="kk-due">
+      <div><h3 style="font-size:20px">Dove vanno</h3><p class="kk-mut kk-pic" data-draw="sp_modo">—</p><div data-draw="sp_lista" data-source="tutti"></div></div>
+      <div>
+        <h3 style="font-size:20px;margin-bottom:10px">Movimenti</h3>
+        <label for="kk-cerca" class="kk-pic kk-mut">Cerca un negozio</label>
+        <input class="kk-campo" id="kk-cerca" type="search" autocomplete="off" placeholder="Lidl, Glovo, farmacia">
+        <div data-draw="sp_mov" data-source="tutti" style="margin-top:6px"></div>
+      </div>
+    </div>
   </section>
 
-  <section id="aumenti">
-    <h2>Le spese che sono aumentate</h2>
-    <p class="kk-sub kk-gap">Media mensile degli ultimi 6 mesi completi contro i mesi completi precedenti (dal mese indicato nel profilo come «mese_dati_completi»).</p>
-    <div class="kk-cat" data-draw="aum" data-source="sottocat"></div>
-    <details style="margin-top:var(--cds-gap-md)">
-      <summary>Tutte le sottocategorie</summary>
-      <div class="kk-tw" style="margin-top:var(--cds-gap-sm)"><table data-source="sottocat" data-row-key="sottocategoria">
-        <thead><tr><th data-field="kakebo">Categoria</th><th data-field="sottocategoria">Sottocategoria</th><th class="kk-r" data-field="totale">Totale</th><th class="kk-r" data-field="mese">Al mese</th><th class="kk-r" data-field="primi6">Prima</th><th class="kk-r" data-field="ultimi6">Ultimi 6 mesi</th><th class="kk-r" data-field="delta">Variazione</th></tr></thead>
-        <tbody data-draw="subtab"></tbody>
-      </table></div>
+  <section id="piano" data-pagina hidden>
+    <div class="kk-barra">
+      <label for="kk-scenario"><span class="kk-mut kk-pic">Scenario </span><select class="kk-sel dash-select" id="kk-scenario" data-draw="pi_scelta" data-source="scelte"></select></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="kk-btn" id="kk-copia">Salva una copia</button>
+        <button type="button" class="kk-btn" id="kk-elimina" hidden>Elimina</button>
+        <button type="button" class="kk-btn kk-err" id="kk-elimina-ok" hidden>Sì, elimina</button>
+      </div>
+    </div>
+    <div class="kk-fisso">
+      <div class="kk-giro" data-draw="pi_tot" data-source="piano"></div>
+      <div class="kk-riq" data-draw="pi_term" data-source="piano"></div>
+    </div>
+    <p class="kk-ok kk-pic" id="kk-salvato" style="margin-top:8px" hidden>Salvato nei vostri scenari</p>
+    <p class="kk-err kk-pic" id="kk-nonsalvato" style="margin-top:8px" hidden>Non salvato: riprovate tra poco</p>
+
+    <div class="kk-sez" style="margin-top:26px"><h2>Accendete le mosse che vi vanno bene</h2><p class="kk-mut">Spostate il cursore per cambiare la spesa mensile.</p><div data-draw="pi_leve" data-source="voci_piano" style="margin-top:8px"></div></div>
+    <details><summary>Le altre voci, senza tagli previsti</summary><div data-draw="pi_altre" data-source="voci_piano"></div></details>
+
+    <div class="kk-sez"><h2>Abbonamenti: <span data-draw="pi_abbtot" data-source="abb">—</span> al mese</h2><div class="kk-abb" data-draw="pi_abb" data-source="abb"></div></div>
+
+    <div class="kk-tile">
+      <div><span class="kk-mut kk-pic">Da spendere ogni settimana</span><span class="kk-n" data-draw="pi_sett" data-source="piano" data-field="settimana" data-row="0">—</span><span class="kk-mut kk-pic">Spesa, benzina, uscite, contanti e tutto quello che varia</span></div>
+      <div><span class="kk-mut kk-pic">Fondo di emergenza, <span data-draw="pi_fm" data-source="piano" data-field="fondo_mesi" data-row="0">—</span> mesi di bisogni</span><span class="kk-n" data-draw="pi_fondo" data-source="piano" data-field="fondo" data-row="0">—</span><span class="kk-mut kk-pic" data-draw="pi_fquando" data-source="piano">—</span></div>
+    </div>
+
+    <div class="kk-sez"><h2>Tra 5 anni: <span data-draw="pi_5" data-source="cinque">—</span> invece di <span data-draw="pi_5b" data-source="cinque">—</span></h2>
+      <div class="kk-leg"><span class="kk-ris"><s></s>Con questo scenario</span><span class="kk-con"><s></s>Senza cambiare niente</span></div>
+      <div class="kk-riq" id="grafico-5anni" data-draw="pi_graf" data-source="cinque" style="min-height:240px"></div>
+      <p class="kk-mut kk-pic">Conto più PAC, con il PAC al <span data-draw="pi_rend" data-source="profilo">—</span> l’anno (ipotesi).</p></div>
+
+    <details><summary>Cambia entrate e obiettivo</summary>
+      <div class="kk-opz" id="kk-campi">
+        <label for="c-entrate"><span>Entrate al mese, €</span><input class="kk-campo" id="c-entrate" type="number" inputmode="decimal" min="0" step="10" data-k="entrate"></label>
+        <label for="c-ob"><span>Obiettivo di risparmio, %</span><input class="kk-campo" id="c-ob" type="number" inputmode="decimal" min="0" max="90" step="1" data-k="ob_r"></label>
+        <label for="c-pac"><span>PAC al mese, €</span><input class="kk-campo" id="c-pac" type="number" inputmode="decimal" min="0" step="10" data-k="pac"></label>
+        <label for="c-fondo"><span>Fondo di emergenza, mesi</span><input class="kk-campo" id="c-fondo" type="number" inputmode="decimal" min="0" max="24" step="1" data-k="fondo"></label>
+        <label for="c-nome"><span>Nome dello scenario</span><input class="kk-campo" id="c-nome" type="text" maxlength="40" data-k="nome"></label>
+      </div>
     </details>
   </section>
 
-  <section id="verifica">
-    <h2>Ancora da chiarire</h2>
-    <p class="kk-sub kk-gap">Gli esercenti con il nome ambiguo, dal più grande. Li ho classificati come mi sembrava più probabile. Se mi dite in chat cosa sono, li sposto: <b data-draw="v_tot" data-source="kpi" data-field="da_chiarire" data-row="0">—</b> in tutto.</p>
-    <div class="kk-tw" style="max-height:360px"><table data-source="verifica" data-row-key="esercente">
-      <thead><tr><th data-field="esercente">Esercente</th><th data-field="sottocategoria">Messo in</th><th class="kk-r" data-field="n">Volte</th><th class="kk-r" data-field="totale">Totale</th><th data-field="periodo">Periodo</th></tr></thead>
-      <tbody data-draw="vertab"></tbody>
-    </table></div>
-  </section>
-
-  <section id="riconciliazione">
-    <h2>Come quadrano conto, carte e stime</h2>
-    <h3>Perché il conto è sceso anche se avete risparmiato</h3>
-    <p class="kk-sub kk-gap">Il risparmio è quello che non avete speso, su tutte le fonti. Non tutto è rimasto sul conto: dal risparmio togliete quello che è andato altrove, e arrivate esattamente alla variazione del saldo.</p>
-    <div class="kk-tw kk-gap" style="max-height:none"><table data-source="ponte" data-row-key="voce">
-      <thead><tr><th data-field="voce">Voce</th><th class="kk-r" data-field="importo">Importo</th><th data-field="nota">Cosa significa</th></tr></thead>
-      <tbody data-draw="pontetab"></tbody>
-    </table></div>
-    <p class="kk-lead">Dal conto sono partiti <b data-draw="r_carte" data-source="kpi" data-field="giro_carte" data-row="0">—</b> verso carte e app di pagamento: sono spostamenti, non spese, e al loro posto ci sono i singoli acquisti. <span data-draw="r_welfare" data-source="kpi" data-field="welfare" data-row="0">—</span> di acquisti sono stati pagati con buoni pasto o welfare aziendale, contati anche tra le entrate. <span data-draw="r_stima" data-source="kpi" data-field="stima" data-row="0">—</span> di spese sono stimate per i periodi senza dettaglio. <span data-draw="r_escl" data-source="kpi" data-field="esclusi" data-row="0">—</span> di acquisti sono esclusi perché rimborsati. <!-- PERSONALIZZA: dettagli sulle stime e sui rimborsi --></p>
-  </section>
-
-  <section id="movimenti">
-    <h2>Tutti i movimenti</h2>
-    <div class="kk-ctrl">
-      <select class="dash-select" id="kk-filtro" aria-label="Filtra i movimenti">
-        <option value="">Tutti i movimenti</option>
-        <option value="k:Sopravvivenza">Sopravvivenza</option>
-        <option value="k:Cultura e tempo libero">Cultura e tempo libero</option>
-        <option value="k:Extra e imprevisti">Extra e imprevisti</option>
-        <option value="k:Piaceri e svago">Piaceri e svago</option>
-        <option value="b:sì">Solo bambini</option>
-        <option value="t:Uscita non dettagliata">Contanti</option>
-        <option value="t:Giroconto">Giroconti</option>
-        <option value="t:Entrata">Entrate</option>
-        <option value="t:Escluso (rimborsato)">Esclusi perché rimborsati</option>
-        <option value="v:sì">Da chiarire</option>
-        <!-- PERSONALIZZA: una riga per ogni fonte, per esempio <option value="f:Conto corrente">Solo conto corrente</option> -->
-      </select>
-      <span class="kk-note" data-draw="txcount">—</span>
+  <section id="mutuo" data-pagina hidden>
+    <div id="mu-vuoto" hidden><h2 style="font-size:clamp(26px,4vw,36px);line-height:1.2">Qui si confronta il mutuo di oggi con una surroga</h2><p class="kk-mut" style="margin-top:10px;font-size:17px">Servono tre numeri dal piano di ammortamento: debito residuo, tasso di oggi e mese dell’ultima rata.</p><!--LOCALE:mutuo--></div>
+    <div id="mu-pieno">
+    <div class="kk-verd">
+      <h2 id="mu-si">La surroga conviene: <b data-draw="mu_tot" data-source="mutuo">—</b> di interessi in meno</h2>
+      <h2 id="mu-no" hidden>Con questi numeri la surroga non conviene</h2>
+      <p class="kk-mut" style="margin-top:10px;font-size:18px">La rata passa da <span data-draw="mu_ro" data-source="mutuo" data-field="rata_oggi" data-row="0">—</span> a <span data-draw="mu_rf" data-source="mutuo" data-field="rata_fissa" data-row="0">—</span> e poi resta ferma. Conto fatto con il variabile al <span data-draw="mu_d2" data-source="mutuo">—</span> fino alla fine.</p>
     </div>
-    <div class="kk-tw"><table data-source="movimenti" data-row-key="id">
-      <thead><tr><th data-field="data">Data</th><th data-field="fonte">Fonte</th><th class="kk-r" data-field="importo">Importo</th><th data-field="kakebo">Categoria</th><th data-field="sottocategoria">Sottocategoria</th><th data-field="esercente">Esercente</th><th data-field="nota">Nota</th></tr></thead>
-      <tbody data-draw="tx"></tbody>
-    </table></div>
+    <div class="kk-cur">
+      <label for="mu-t"><span class="kk-mut">Fisso offerto</span><span class="kk-n" data-draw="mu_t" data-source="mutuo">—</span><input id="mu-t" type="range" min="2" max="5" step="0.05" value="3.5" data-p="mt"></label>
+      <label for="mu-a"><span class="kk-mut">Durata</span><span class="kk-n" data-draw="mu_a" data-source="mutuo">—</span><input id="mu-a" type="range" min="10" max="30" step="1" value="26" data-p="ma"></label>
+      <label for="mu-d"><span class="kk-mut">Il vostro variabile diventa</span><span class="kk-n" data-draw="mu_d" data-source="mutuo">—</span><input id="mu-d" type="range" min="-2" max="2" step="0.1" value="0" data-p="md"></label>
+    </div>
+    <div class="kk-leg"><span class="kk-des"><s></s>Variabile di oggi</span><span class="kk-bis"><s></s>Fisso offerto</span><span class="kk-con" id="mu-cap"><s></s>Rata massima con il cap</span></div>
+    <div class="kk-riq" id="grafico-mutuo" data-draw="mu_graf" data-source="mutuoanni mutuo" style="min-height:270px"></div>
+    <div class="kk-tre" style="margin-top:20px">
+      <div><span class="kk-mut kk-pic">Differenza al mese</span><span class="kk-n" data-draw="mu_dm" data-source="mutuo">—</span></div>
+      <div><span class="kk-mut kk-pic">Il variabile vince sotto il</span><span class="kk-n" data-draw="mu_p" data-source="mutuo">—</span></div>
+      <div><span class="kk-mut kk-pic">Debito residuo</span><span class="kk-n" data-draw="mu_deb" data-source="mutuo" data-field="debito" data-row="0">—</span></div>
+    </div>
+    <div class="kk-azioni"><button type="button" class="kk-btn kk-si" id="mu-usa">Usa nel piano</button><button type="button" class="kk-btn" id="mu-reset">Torna all’offerta</button></div>
+    </div>
   </section>
 
-  <details id="metodo">
-    <summary>Come ho classificato i movimenti</summary>
-    <ul>
-      <!-- PERSONALIZZA: fonti, periodo e risposte della famiglia -->
-      <li>Giroconti esclusi: ricariche di carte e app, saldi delle carte di credito, spostamenti tra conti della famiglia. Al loro posto ci sono i singoli acquisti, così niente è contato due volte. I versamenti nel PAC non sono spese: fanno parte del risparmio.</li>
-      <li>Buoni pasto e welfare aziendale: la parte pagata così è contata come spesa e anche come entrata.</li>
-      <li>50/30/20: bisogni = Sopravvivenza più gli Extra che non sono regali; desideri = Piaceri, Cultura e regali; risparmio = entrate meno uscite, PAC compreso. I prelievi di contante sono divisi nella stessa proporzione.</li>
-      <li>Kakebo: casa, utenze, spesa, salute, trasporti, tasse, rate e spese essenziali per i figli sono Sopravvivenza; libri, abbonamenti, eventi, sport e corsi sono Cultura; regali, multe, riparazioni e spese straordinarie sono Extra; ristoranti, bar, shopping e vacanze sono Piaceri.</li>
-      <li>Configurazione separata dai movimenti: voci del budget, abbonamenti e profilo (mutuo, obiettivi, PAC, fondo di emergenza) sono file a parte.</li>
-      <li>Simulatore: ogni scenario è una riga salvata solo per chi la crea. I valori vuoti restano quelli di oggi: medie del periodo scelto, oppure il valore già noto per le voci che sono cambiate. La rata del mutuo è calcolata con l'ammortamento alla francese da debito, tasso e mesi rimasti.</li>
-      <li>Privacy: nelle descrizioni non ci sono nomi, codici fiscali né causali personali.</li>
-    </ul>
-  </details>
+  <section id="file" data-pagina hidden>
+    <h2 style="font-size:clamp(26px,4vw,36px);font-weight:700;line-height:1.2">Togliete i dati personali da un estratto conto</h2>
+    <p class="kk-mut" style="margin:8px 0 20px;font-size:17px">Il file lo legge il vostro browser. Non viene inviato a nessuno.</p>
+    <label class="kk-gocce" id="kk-gocce" for="kk-file">
+      <b>Scegliete o trascinate i file</b><span class="kk-mut">Anche più di uno insieme</span>
+      <input type="file" id="kk-file" multiple accept=".csv,.tsv,.txt,.xls,.xlsx,.xlsm,.ods,.pdf,.xml,.ofx,.qfx,.qif,.sta,.mt940,.940,.json,.html,.htm,.zip">
+      <span class="kk-fmt"><span>CSV</span><span>Excel</span><span>PDF</span><span>XML bancario</span><span>OFX</span><span>QIF</span><span>MT940</span><span>JSON</span><span>ODS</span><span>HTML</span><span>ZIP</span></span>
+    </label>
+    <details style="border:0;margin-top:8px"><summary>Oppure incollate il testo</summary><textarea class="kk-campo" id="kk-testo" rows="5" aria-label="Testo dei movimenti" style="font-family:inherit"></textarea><button type="button" class="kk-btn" id="kk-incolla" style="margin-top:8px">Pulisci il testo</button></details>
+    <div class="kk-opz">
+      <label for="kk-parole"><span>I vostri cognomi e altre parole da togliere sempre</span><input class="kk-campo" id="kk-parole" type="text" autocomplete="off" placeholder="separate da una virgola"></label>
+    </div>
+    <div data-draw="pulitore"></div>
+
+    <div class="kk-sez"><h2>Fin dove arrivano i dati</h2><div class="kk-cop" data-draw="fi_cop" data-source="fonti"></div></div>
+    <div class="kk-sez" id="fi-sez" hidden><h2>File aggiunti alla pagina</h2><p class="kk-mut">Chi può aprire la pagina vede questi movimenti ripuliti.</p><div data-draw="fi_lista" data-source="importi"></div></div>
+    <!--LOCALE:file-->
+  </section>
 </div>
 <script src="kk-model.js"></script>
-<script src="kk-draw.js"></script>
-<script src="kk-sim.js"></script>
+<script src="kk-base.js"></script>
+<script src="kk-oggi.js"></script>
+<script src="kk-spese.js"></script>
+<script src="kk-piano.js"></script>
+<script src="kk-leggi.js"></script>
+<script src="kk-pulisci.js"></script>
+<script src="kk-file.js"></script>

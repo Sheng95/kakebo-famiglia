@@ -7,3 +7,6 @@ privati/
 __pycache__/
 *.pyc
 .DS_Store
+node_modules/
+fuori/
+package-lock.json

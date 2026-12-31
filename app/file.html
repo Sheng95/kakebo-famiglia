@@ -1,0 +1,28 @@
+<div class="kk-sez" id="lo-dati">
+      <h2>I vostri numeri</h2>
+      <p class="kk-mut">Quello che gli estratti conto non dicono. Restano su questo telefono.</p>
+      <details id="lo-numeri"><summary>Mutuo e risparmio</summary>
+        <div class="lo-campi">
+          <label for="d1"><span>Debito residuo del mutuo, €</span><input class="kk-campo" id="d1" type="number" inputmode="decimal" min="0" data-c="mutuo_debito"></label>
+          <label for="d2"><span>Tasso di oggi, %</span><input class="kk-campo" id="d2" type="number" inputmode="decimal" min="0" max="20" step="0.01" data-c="mutuo_tasso"></label>
+          <label for="d3"><span>Mese dell’ultima rata</span><input class="kk-campo" id="d3" type="month" placeholder="2045-06" data-c="mutuo_scadenza"></label>
+          <label for="d4"><span>Rata di oggi, € (se la sapete)</span><input class="kk-campo" id="d4" type="number" inputmode="decimal" min="0" data-c="mutuo_rata"></label>
+          <label for="d5"><span>Tasso massimo con il cap, % (se c’è)</span><input class="kk-campo" id="d5" type="number" inputmode="decimal" min="0" max="20" step="0.01" data-c="mutuo_tasso_cap"></label>
+          <label for="d6"><span>Tasso offerto per la surroga, %</span><input class="kk-campo" id="d6" type="number" inputmode="decimal" min="0" max="20" step="0.01" data-c="offerta_tasso"></label>
+          <label for="d7"><span>Durata offerta, anni</span><input class="kk-campo" id="d7" type="number" inputmode="numeric" min="1" max="40" data-c="offerta_anni"></label>
+          <label for="d8"><span>PAC o investimenti al mese, €</span><input class="kk-campo" id="d8" type="number" inputmode="decimal" min="0" data-c="pac_mensile"></label>
+          <label for="d9"><span>Saldo del conto oggi, €</span><input class="kk-campo" id="d9" type="number" inputmode="decimal" data-c="saldo"></label>
+        </div>
+      </details>
+      <details><summary>Abbonamenti</summary>
+        <div data-draw="lo-abb"></div>
+        <div class="lo-campi"><label for="lo-abbn"><span>Nome</span><input class="kk-campo" id="lo-abbn" type="text" maxlength="40" autocomplete="off"></label><label for="lo-abbp"><span>Prezzo al mese, €</span><input class="kk-campo" id="lo-abbp" type="number" inputmode="decimal" min="0" step="0.01"></label></div>
+        <button type="button" class="kk-btn" id="lo-aggabb">Aggiungi</button>
+      </details>
+      <p class="kk-ok kk-pic" id="lo-ok" hidden>Salvato su questo telefono</p><p class="kk-err kk-pic" id="lo-no" hidden>Non salvato: lo spazio del browser è pieno o bloccato</p>
+      <details><summary>Copia di sicurezza</summary>
+        <p class="kk-mut" style="margin:6px 0 12px">Se cambiate telefono o svuotate il browser, i dati si perdono. La copia contiene i movimenti ripuliti: trattatela come un estratto conto.</p>
+        <div class="kk-azioni"><button type="button" class="kk-btn" id="lo-copia">Scarica la copia</button><label class="kk-btn" for="lo-riprendi" style="cursor:pointer">Riprendi da una copia</label><input type="file" id="lo-riprendi" style="position:absolute;opacity:0;width:1px;height:1px"><button type="button" class="kk-btn" id="lo-cancella">Cancella tutto</button><button type="button" class="kk-btn kk-err" id="lo-cancella-ok" hidden>Sì, cancella tutto da questo telefono</button></div>
+        <p class="kk-ok kk-pic" id="lo-ripreso" hidden>Copia ripresa</p><p class="kk-err kk-pic" id="lo-rotto" hidden>Questo file non è una copia del Kakebo</p>
+      </details>
+    </div>

@@ -9,7 +9,7 @@ Trasforma gli estratti conto e i movimenti delle carte di una famiglia in tre co
 
 - un'analisi Kakebo senza doppi conteggi;
 - un piano per avvicinarsi al 50/30/20, verificato sui prezzi di mercato;
-- una pagina (artefatto Data) con un simulatore dove la famiglia prova da sola le sue ipotesi.
+- una pagina (artefatto Data) con cinque schede (Oggi, Spese, Piano, Mutuo, File) dove la famiglia guarda i conti, prova le sue ipotesi e aggiunge da sola gli estratti conto nuovi.
 
 Leggi i file di `references/` quando arrivi al passo che li cita. `GUIDA.md` è la guida per la famiglia: dagliela, o riassumila, all'inizio.
 
@@ -21,10 +21,10 @@ Chiedi gli export di tutti i conti e le carte degli ultimi 12 mesi, nel formato 
 - XML o CSV per le carte;
 - xlsx per Satispay.
 
-Spiega come togliere le informazioni sensibili prima di caricarli (nomi, codici fiscali, IBAN completi). Chiedi anche:
+Spiega come togliere le informazioni sensibili prima di caricarli (nomi, codici fiscali, IBAN completi). Lo può fare la scheda File della pagina, che legge i file nel browser e dà una copia pulita: la versione da telefono è `kakebo.html` nel repository pubblico (https://github.com/Sheng95/kakebo-famiglia). Chiedi anche:
 
 - il saldo iniziale e finale del conto principale;
-- debito residuo, tasso e scadenza del mutuo;
+- debito residuo, tasso, rata e scadenza del mutuo; il tasso massimo, se c'è un cap; l'offerta di surroga, se ne hanno una;
 - il PAC o altri investimenti;
 - gli abbonamenti;
 - l'obiettivo che la famiglia vuole raggiungere.
@@ -37,7 +37,7 @@ Porta ogni file al formato grezzo comune con `scripts/importa.py`:
 
 - `cbi` per gli estratti conto XML delle banche italiane;
 - `satispay` per l'export xlsx di Satispay;
-- `csv` e `xmlrows` per tutto il resto, indicando le colonne.
+- `csv` e `xmlrows` per tutto il resto, indicando le colonne. Un file scaricato dalla scheda File ha già le colonne `data`, `importo`, `descrizione` e `fonte`.
 
 Per un formato nuovo leggi le prime righe e scegli le colonne giuste. Controlla il segno delle spese: se nel file sono positive, usa `--segno -1`.
 
@@ -72,9 +72,9 @@ Correggi le regole che sbagliano. Per esempio, il nome di un Comune che cattura 
 
 Compila partendo da `assets/modelli/`:
 
-- **voci.csv**: budget proposto e valori già noti, come un'assicurazione rinnovata o un prestito finito;
+- **voci.csv**: budget proposto, una mossa di poche parole in `azione` e valori già noti, come un'assicurazione rinnovata o un prestito finito;
 - **abbonamenti.csv**: quelli attivi, con i prezzi aggiornati detti dalla famiglia;
-- **profilo.csv**: mutuo, obiettivi, PAC, fondo di emergenza;
+- **profilo.csv**: mutuo, cap, offerta di surroga, obiettivi, PAC, fondo di emergenza;
 - **saldi.csv**;
 - **eventi.csv**.
 
@@ -92,18 +92,21 @@ Nel piano:
 
 ## 7. Pubblicare la pagina
 
-Segui `references/dashboard.md`: artefatto Data, CSV come asset, dataset, `files/*.js` da `assets/pagina/` e `index.html` personalizzato.
+Segui `references/dashboard.md`: artefatto Data, CSV, librerie e caratteri come asset, dataset, poi i file di `assets/pagina/` con gli indirizzi al posto dei segnaposto.
 
-Alla famiglia spiega:
+Alla famiglia spiega in poche righe:
 
-- che il simulatore salva gli scenari per ciascuno;
-- che la casella «Nascondi gli importi» lascia solo le percentuali;
-- che passando il mouse (o toccando) le barre 50/30/20 si leggono voce, percentuale ed euro;
-- che chi può aprire la pagina può leggere i file allegati.
+- cosa trova in ogni scheda;
+- che nel Piano accende le mosse e sposta i cursori, e che gli scenari si salvano per ciascuno;
+- che «Nascondi importi» lascia solo le percentuali;
+- che nella scheda File aggiunge un estratto conto nuovo: il browser toglie i dati personali e scarta i doppioni;
+- che chi può aprire la pagina può leggere i movimenti ripuliti.
 
 ## 8. Aggiornare
 
-Con nuovi estratti conto rifai i passi 2, 3 e 5 con le stesse regole e aggiorna solo il dataset dei movimenti. Gli scenari salvati restano.
+La famiglia può aggiungere i file nuovi da sola, dalla scheda File. Se li dà a te, rifai i passi 2, 3 e 5 con le stesse regole e aggiorna il dataset dei movimenti. Prima leggi `data/famiglia/importi`: quello che hanno già aggiunto non va caricato due volte. Gli scenari salvati restano.
+
+Chi non usa Claude può avere la stessa pagina in un solo file, `kakebo.html`, dal repository pubblico: i dati restano nel suo browser. Non metterci mai dentro i dati di una famiglia.
 
 ## Principi
 
@@ -111,5 +114,6 @@ Con nuovi estratti conto rifai i passi 2, 3 e 5 con le stesse regole e aggiorna 
 - **Mai stimare quello che si può chiedere.** Debito del mutuo, rinnovi, rimborsi, bonifici a persone, canoni delle carte.
 - **I costi nascosti contano.** Canoni di carte e conto, abbonamenti doppi o dimenticati: cercali nei movimenti e mostrali come voce.
 - **Ogni correzione ai numeri va detta.** Se una regola sbagliata spostava soldi tra categorie, di' quanto cambia.
+- **Poche parole nella pagina.** Un numero, una frase breve. Le spiegazioni lunghe stanno nella chat.
 - **Le cifre mensili hanno accanto quelle annuali.** Le percentuali dicono rispetto a cosa sono.
-- **La famiglia decide.** Gli obiettivi e i budget sono proposte: il simulatore serve a provarne altri.
+- **La famiglia decide.** Gli obiettivi e i budget sono proposte: il Piano serve a provarne altri.

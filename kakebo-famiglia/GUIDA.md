@@ -1,52 +1,55 @@
 # Kakebo di famiglia: guida all'uso
 
-## Che cos'è
+Kakebo di famiglia mostra quanto entra, quanto esce, dove va e come mettere da parte di più. Voi date i movimenti, Claude li pulisce, li divide e costruisce una pagina.
 
-Kakebo di famiglia trasforma gli estratti conto di casa in una pagina che risponde a quattro domande: quanto entra, quanto esce, quanto si risparmia e come migliorare. Gli date i movimenti; Claude li pulisce, li classifica e costruisce un cruscotto con un simulatore.
+Il Kakebo è un metodo giapponese del 1904 per tenere i conti di casa. Divide le spese in quattro categorie:
 
-Il Kakebo è un metodo giapponese di contabilità domestica (1904). Divide ogni spesa in quattro categorie: **Sopravvivenza** (casa, spesa, bollette, trasporti, salute), **Optional** (ristoranti, delivery, shopping, abbonamenti), **Cultura** (libri, corsi, musei, cinema) ed **Extra** (regali, riparazioni, ricorrenze). La skill aggiunge la regola **50/30/20**: massimo 50% ai bisogni, 30% ai desideri, almeno 20% di risparmio. Il PAC conta come risparmio. Le spese per i figli hanno la sottocategoria **Bambini**.
+- **Sopravvivenza**: casa, spesa, bollette, trasporti, salute.
+- **Optional**: ristoranti, cibo a domicilio, shopping.
+- **Cultura**: libri, corsi, musei, abbonamenti.
+- **Extra**: regali, riparazioni, imprevisti.
 
-## Cosa serve
+La regola **50/30/20** aggiunge un obiettivo: al massimo 50% ai bisogni e 30% ai desideri, almeno 20% da parte. Il PAC conta come risparmio.
 
-| Cosa | Formato migliore | Dove si trova di solito |
-| --- | --- | --- |
-| Conto corrente | CBI XML o CSV | Home banking → Movimenti → Esporta |
-| Carte di credito | CSV o XML | App o sito della carta → Estratti conto |
-| Carte prepagate | CSV | App della prepagata → Movimenti |
-| Satispay | xlsx | App → Profilo → Esporta movimenti |
+## Cosa preparare
 
-Preparate anche: saldo iniziale e finale del conto; debito residuo, tasso della prossima rata e data dell'ultima rata del mutuo; importo del PAC; abbonamenti attivi con il prezzo di oggi; rinnovi recenti (assicurazione, canoni delle carte); il vostro obiettivo.
+| Cosa | Dove si trova di solito |
+| --- | --- |
+| Movimenti del conto | Home banking → Movimenti → Esporta |
+| Movimenti delle carte | App o sito della carta → Estratti conto |
+| Satispay e prepagate | App → Movimenti → Esporta |
+
+Va bene quasi ogni formato: CSV, Excel, PDF, XML della banca. Servono anche il debito residuo, il tasso e l'ultima rata del mutuo, e gli abbonamenti attivi.
 
 ## Passo passo
 
-1. Chiedete: «Fammi un'analisi Kakebo delle nostre spese degli ultimi 12 mesi».
-2. Caricate i file puliti. Claude toglie i giroconti tra conto e carte e classifica ogni movimento.
-3. Rispondete alle domande sulle spese dubbie. Ogni risposta diventa una regola anche per i mesi futuri.
-4. Raccontate i periodi speciali (Natale, compleanni, vacanze).
-5. Claude verifica che il conto quadri con la variazione del saldo.
-6. Claude cerca i prezzi di mercato nella vostra città, propone budget realistici e pubblica la pagina.
-7. Con nuovi estratti conto, stesse regole: si aggiornano solo i movimenti, gli scenari restano.
+1. Scrivete: «Fammi un'analisi Kakebo delle nostre spese degli ultimi 12 mesi».
+2. Caricate i file. Se volete togliere prima i dati personali, usate la pagina da telefono (`kakebo.html` su GitHub): legge il file nel vostro browser e vi dà una copia pulita.
+3. Rispondete alle domande sulle spese dubbie. Ogni risposta vale anche per i mesi dopo.
+4. Raccontate i periodi speciali: Natale, compleanni, vacanze.
+5. Claude cerca i prezzi di oggi, propone il piano e pubblica la pagina.
 
 ## La pagina
 
-- **Numeri chiave**, **simulatore**, **50/30/20**, **piano e budget**, **categorie e Bambini**, **periodi dell'anno**, **esercenti**, **riconciliazione**, **movimenti filtrabili**.
-- **Nascondi gli importi** lascia solo le percentuali.
-- Passando il mouse (o toccando) sulle barre 50/30/20 e sul grafico mensile si leggono voce, percentuale ed euro.
+| Scheda | Risponde a |
+| --- | --- |
+| **Oggi** | Di ogni 100 € che entrano, quanti restano? Quali mesi sono andati in rosso? |
+| **Spese** | Dove vanno i soldi, quando e perché? Toccate un mese o una categoria per aprirla |
+| **Piano** | Quanto mettete da parte se cambiate qualcosa? Accendete le mosse e spostate i cursori |
+| **Mutuo** | Conviene la surroga? Provate tasso e durata |
+| **File** | Come si aggiunge un estratto conto nuovo? La pagina toglie i dati personali e scarta i doppioni |
 
-## Il simulatore
-
-Create uno scenario, cambiate entrate, obiettivo, mutuo, abbonamenti o singole voci (pulsanti −10%, budget, come oggi) e leggete risparmio, distanza dall'obiettivo, leve in ordine di effetto, confronto tra scenari e proiezione a 5 anni. Ogni scenario si salva da solo ed è personale. Le medie usano solo i mesi con dati completi.
+«Nascondi importi» copre gli euro e lascia le percentuali. Gli scenari del piano si salvano da soli e ognuno vede i propri.
 
 ## Privacy
 
-Togliete nomi, codici fiscali, IBAN, indirizzi, telefoni e causali con nomi di persone. Tenete data, importo, esercente e tipo di operazione. La pagina nasce privata; chi la apre, se condivisa, vede anche i file dei movimenti.
+- La pulizia avviene nel vostro browser: il file originale non parte.
+- Prima di salvare, premete «Prima» e «Dopo» e controllate che non sia rimasto un nome. Se è rimasto, scrivetelo tra le parole da togliere.
+- La pagina nasce privata. Chi la apre, se la condividete, vede i movimenti ripuliti.
 
 ## Consigli
 
-- Il PAC è risparmio.
+- Cominciate dai desideri, che cambiano subito. Poi i bisogni, che pesano di più.
 - Cercate i costi nascosti: canoni delle carte, abbonamenti doppi, spese del conto.
-- Dite sempre i rinnovi che i movimenti non mostrano ancora.
-- Prima i desideri (effetto immediato), poi i bisogni (effetto strutturale).
-- Il mutuo è la leva più grande: la surroga è gratuita.
-- Rivedete ogni 3 mesi.
-- Il simulatore propone, la famiglia decide.
+- Dite a Claude i rinnovi che i movimenti non mostrano ancora.
+- Aggiungete un estratto conto al mese e rivedete il piano ogni tre.

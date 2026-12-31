@@ -1,20 +1,22 @@
 # Creare la pagina della famiglia
 
-La pagina è un artefatto di tipo **Data** (dashboard). Il contenuto vive nel database dell'artefatto: dataset che puntano ai CSV caricati, e file di testo per la pagina.
+La pagina è un artefatto di tipo **Data** (dashboard). Il contenuto vive nel database dell'artefatto: dataset che puntano ai CSV caricati e file di testo per la pagina.
 
 ## Passi
 
 1. Crea l'artefatto dal tipo Data con il titolo «Kakebo di famiglia» (o quello che sceglie la famiglia). Leggi le istruzioni che il tipo restituisce: valgono più di questo file dove dicono altro.
-2. Carica come asset i CSV:
-   - movimenti.csv
-   - saldi.csv
-   - eventi.csv
-   - voci.csv
-   - abbonamenti.csv
-   - profilo.csv
+2. Carica come asset, e segna l'url `/_blob/<id>` di ognuno:
+   - i CSV: movimenti, saldi, eventi, voci, abbonamenti, profilo;
+   - da `assets/librerie/`: `pdf-lettore.js`, `xls-lettore.js`, `zen-maru-500.woff2`, `zen-maru-700.woff2`, `zen-maru-900.woff2`. `d3-minimo.js` non serve: il tipo Data ha già D3.
+3. Copia `assets/pagina/` nella cartella di lavoro e sostituisci i segnaposto con gli url:
 
-   Ogni caricamento restituisce un url `/_blob/<id>`.
-3. Scrivi i documenti, uno alla volta o pochi per chiamata (ogni chiamata resta sotto i 64 KB):
+   | Segnaposto | File | Asset |
+   | --- | --- | --- |
+   | `{{FONT_500}}`, `{{FONT_700}}`, `{{FONT_900}}` | index.html | i tre caratteri |
+   | `{{LIB_PDF}}`, `{{LIB_XLS}}` | kk-file.js | i due lettori |
+
+   Togli i commenti `<!--LOCALE:…-->`: servono solo alla versione da telefono. Controlla che non resti nessun `{{`.
+4. Scrivi i documenti, pochi per chiamata (ogni chiamata resta sotto i 64 KB: `kk-leggi.js`, `kk-pulisci.js` e `index.html` vanno da soli):
    - `dash/meta`: `{"title": "Kakebo di famiglia", "lang": "it"}`
    - `dash/params`: `{"scenario": ""}`
    - per ogni CSV, `datasets/<id>` con id `movimenti`, `saldi`, `eventi`, `voci`, `abbonamenti` e `profilo`:
@@ -25,45 +27,40 @@ La pagina è un artefatto di tipo **Data** (dashboard). Il contenuto vive nel da
      ```
    - `datasets/scenari`:
      ```json
-     {"title": "I vostri scenari", "description": "Gli scenari salvati nel simulatore: ognuno vede e modifica solo i propri.",
+     {"title": "I vostri scenari", "description": "Gli scenari del Piano: ognuno vede e modifica solo i propri.",
       "source": {"kind": "store", "path": "data/users/me/kakebo/scenari"}}
      ```
-   - `files/kk-model.js`, `files/kk-draw.js` e `files/kk-sim.js`: `{"text": <contenuto del file in assets/pagina>}`
-   - `files/index.html` per ultimo: `{"text": <assets/pagina/index.html personalizzato>}`
-4. Personalizza index.html:
-   - riscrivi i punti segnati con `<!-- PERSONALIZZA -->` guardando i dati della famiglia, poi togli i commenti;
-   - aggiungi le opzioni del filtro per fonte;
-   - scrivi in «Come ho classificato i movimenti» le fonti, il periodo e le risposte della famiglia.
-
-   Non cambiare `data-draw`, `data-source`, `data-field` e gli `id`: i file .js li cercano.
+   - `datasets/importi`:
+     ```json
+     {"title": "File aggiunti dalla pagina", "description": "Movimenti ripuliti nel browser e aggiunti dalla famiglia.",
+      "source": {"kind": "store", "path": "data/famiglia/importi"}}
+     ```
+   - `files/<nome>` per ognuno degli otto `kk-*.js`: `{"text": <contenuto>}`
+   - `files/index.html` per ultimo.
 5. Leggi `data/users/<id della persona>/check` (l'id lo dà db_whoami) finché arriva a `passed` o `failed`. Se è `failed`, correggi quello che segnala. Se non compare, nessuno ha la pagina aperta: dillo e chiedi di aprirla.
 
-## Cosa fa la pagina
+## I file
 
-- **Testata**: numeri chiave e la casella «Nascondi gli importi», che toglie gli euro e lascia le percentuali, come nelle app delle banche.
-- **Simulatore**: scenari salvati per persona. Si modificano entrate, obiettivo, periodo delle medie, mutuo (debito, tasso, durata), abbonamenti (attiva, disattiva, cambia prezzo, aggiungi) e ogni voce di spesa, con pulsanti rapidi (−10%, budget, come oggi). La pagina mostra:
-  - risparmio al mese e all'anno, con la differenza da oggi in euro e in punti;
-  - la distanza dall'obiettivo e la quota percorsa;
-  - il Kakebo del mese, con il budget settimanale;
-  - il fondo di emergenza, con i mesi per arrivarci;
-  - le rate sul reddito;
-  - le leve ordinate per effetto;
-  - la proiezione a 5 anni del conto e del PAC;
-  - il mutuo in cinque varianti;
-  - il confronto tra scenari.
-- **50/30/20, piano e budget**: dai file voci.csv e profilo.csv.
-- **Categorie e sottocategorie** con le percentuali, esercenti, bambini, periodi dell'anno, andamento mensile con mappa di calore, spese aumentate, voci da chiarire, riconciliazione del conto e tutti i movimenti filtrabili.
+| File | Cosa fa |
+| --- | --- |
+| `kk-model.js` | Tutti i conti: medie, mesi completi, piano, scenari, mutuo, proiezione |
+| `kk-base.js` | Formati, menu, tema, «Nascondi importi» |
+| `kk-oggi.js`, `kk-spese.js`, `kk-piano.js` | Le prime tre schede. `kk-piano.js` disegna anche il Mutuo |
+| `kk-leggi.js` | Legge CSV, Excel, ODS, PDF, XML bancario, OFX, QIF, MT940, JSON, HTML, ZIP e testo incollato |
+| `kk-pulisci.js` | Toglie i dati personali e assegna le categorie, imparando dai movimenti già presenti |
+| `kk-file.js` | La scheda File: controllo, copia pulita da scaricare, salvataggio |
 
-## Dettagli di layout da non perdere
+## Regole da non rompere
 
-- Le barre divise 50/30/20 (`.kk-split`) mostrano un riquadro al passaggio del mouse, al tocco o al focus: voce, percentuale ed euro al mese. Lo fa `K.tipSu(el)` in kk-draw.js leggendo `data-tip` su ogni segmento. Una nuova barra divisa deve impostare `data-tip` e chiamare `K.tipSu`.
-- Nelle griglie a due colonne (`.kk-two`) i figli hanno `min-width:0`, altrimenti un testo lungo spinge la colonna sopra quella accanto. Le righe di «Cosa sposta il risparmio» (`#sim-leve`) vanno a capo invece di uscire dalla scheda.
-- Nel grafico «I prossimi 5 anni» l'asse x lascia 18 px ai lati e, sotto i 420 px di larghezza, mostra un anno sì e uno no, così le etichette non si sovrappongono.
-- Dopo ogni modifica leggi il check: `labels_overlap` o testo tagliato vanno corretti prima di dire che è fatto.
+- **Un solo scrittore**: gli script scrivono solo dentro gli elementi `data-draw`. Non cambiare `data-draw`, `data-source`, `data-field` e gli `id`.
+- **Il file originale resta nel browser**: si salvano solo le righe ripulite, e solo dopo che la famiglia le ha viste.
+- **Poche parole**: niente paragrafi nella pagina. Se serve una spiegazione, dalla in chat.
+- Senza i dati del mutuo la scheda Mutuo spiega cosa serve; senza entrate la scheda Oggi lo dice. Non riempire i buchi con stime.
+- Dopo ogni modifica guarda la pagina a larghezza telefono e con il tema scuro, poi leggi il check: `labels_overlap` o testo tagliato vanno corretti prima di dire che è fatto.
 
 ## Aggiornare con nuovi dati
 
-- Rilancia importa.py e classifica.py con le stesse regole_famiglia.csv, poi valida.py.
-- Carica il nuovo movimenti.csv e aggiorna `datasets/movimenti` (`source.url`, `updated.at`).
-- Cancella l'asset vecchio.
-- Gli scenari salvati restano.
+- La famiglia aggiunge i file dalla scheda File: non devi fare niente.
+- Se i file li dà a te: rilancia importa.py e classifica.py con le stesse regole_famiglia.csv, poi valida.py. Carica il nuovo movimenti.csv e aggiorna `datasets/movimenti` (`source.url`, `updated.at`).
+- Se in `data/famiglia/importi` ci sono mesi che ora stanno in movimenti.csv, di' alla famiglia di toglierli dalla scheda File, altrimenti contano due volte.
+- Gli scenari salvati restano. L'asset vecchio si può cancellare quando la nuova versione funziona.
